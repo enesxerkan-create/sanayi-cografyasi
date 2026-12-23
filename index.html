@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="light" data-contrast="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sanayi Coğrafyası Çalışma Stüdyosu — İnteraktif Ders Atlası ve Simülatörler</title>
   <style>
 /* ==========================================================================
@@ -2158,6 +2158,508 @@ details.accordion[open] summary {
       .nf-tabs, .nf-toolbar, .nf-rod-controls { display: none !important; }
     }
   </style>
+
+  <!-- =========================================================================
+       MOBİL ARAYÜZ KATMANI (Sadece <= 900px ekranlarda devreye girer)
+       Masaüstü (> 900px) yerleşimine tek bir piksel etki etmez.
+       ========================================================================= -->
+  <style id="mobile-layer-styles">
+    /* Masaüstü koruması: mobil bölüm şeridi > 900px'te tamamen gizli */
+    .mobile-sec-bar {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      body.mobile-drawer-open {
+        overflow: hidden;
+      }
+
+      /* 1. Tek Elle Mobil Üst Çubuk & Safe Area */
+      .mobile-topbar {
+        height: auto;
+        min-height: calc(56px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) max(0.7rem, env(safe-area-inset-right)) 0 max(0.7rem, env(safe-area-inset-left));
+        gap: 0.5rem;
+        background: var(--sidebar-bg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .mobile-topbar .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.45rem 0.68rem;
+      }
+
+      /* 2. Yalnızca Mobilde Görünen Yatay 8 Bölüm Geçiş Şeridi */
+      .mobile-sec-bar {
+        display: flex !important;
+        align-items: center;
+        gap: 0.42rem;
+        position: sticky;
+        top: calc(56px + env(safe-area-inset-top));
+        z-index: 88;
+        padding: 0.48rem max(0.75rem, env(safe-area-inset-right)) 0.48rem max(0.75rem, env(safe-area-inset-left));
+        background: var(--bg-elevated);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        max-width: 100%;
+      }
+      .mobile-sec-bar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mobile-sec-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.34rem;
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 0.34rem 0.72rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink-secondary);
+        text-decoration: none;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        scroll-snap-align: center;
+        transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+      }
+
+      .mobile-sec-pill .m-num {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .mobile-sec-pill.done {
+        border-color: var(--emerald);
+      }
+
+      .mobile-sec-pill.done .m-num {
+        color: var(--emerald);
+      }
+
+      .mobile-sec-pill.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .mobile-sec-pill.active .m-num {
+        color: var(--accent-ink);
+      }
+
+      /* Yan Menü Çekmecesi & Karartma */
+      .sidebar {
+        width: min(86vw, 304px);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar .nav-item {
+        min-height: 44px;
+      }
+
+      .sidebar-backdrop {
+        background: rgba(8, 13, 22, 0.58);
+        backdrop-filter: blur(3px);
+      }
+
+      /* Yapışkan üst çubuk + bölüm şeridi altında temiz odak kaydırma */
+      .study-section,
+      .nf-lab {
+        scroll-margin-top: calc(114px + env(safe-area-inset-top));
+      }
+
+      /* 3. Parmak Dostu Kaydırıcılar (44px dokunma alanı, 26px tutamaç) */
+      input[type="range"],
+      .nf-range {
+        height: 44px;
+        padding: 9px 0;
+        background: transparent;
+        -webkit-appearance: none;
+        appearance: none;
+        touch-action: pan-y;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track,
+      .nf-range::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--bg-inset);
+        border: 1px solid var(--border);
+      }
+
+      input[type="range"]::-webkit-slider-thumb,
+      .nf-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 26px;
+        height: 26px;
+        margin-top: -10px;
+        border-radius: 50%;
+        background: var(--accent-bright);
+        border: 2.5px solid var(--bg-elevated);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      }
+
+      input[type="range"]::-moz-range-track,
+      .nf-range::-moz-range-track {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--bg-inset);
+        border: 1px solid var(--border);
+      }
+
+      input[type="range"]::-moz-range-thumb,
+      .nf-range::-moz-range-thumb {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--accent-bright);
+        border: 2.5px solid var(--bg-elevated);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      }
+
+      /* Reaktör sürükleme alanında sayfa kaymasını engelle */
+      .nf-stage-reactor,
+      #nf-canvas-reactor,
+      #nf-rod-slider {
+        touch-action: none;
+      }
+
+      /* 4. Geniş Tablolar: Yumuşak Yatay Kaydırma & Sağ Kenar İpucu */
+      .table-wrap {
+        position: relative;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        background-image:
+          linear-gradient(to right, var(--bg-elevated), var(--bg-elevated)),
+          linear-gradient(to right, var(--bg-elevated), var(--bg-elevated)),
+          linear-gradient(to right, rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0)),
+          linear-gradient(to left, rgba(15, 23, 42, 0.14), rgba(15, 23, 42, 0));
+        background-position: left center, right center, left center, right center;
+        background-repeat: no-repeat;
+        background-size: 18px 100%, 18px 100%, 12px 100%, 16px 100%;
+        background-attachment: local, local, scroll, scroll;
+      }
+
+      .table-wrap::before {
+        content: "← Tabloyu yana kaydırın →";
+        display: block;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        padding: 0.34rem 0.65rem;
+        background: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      /* 5. iOS Safari Otomatik Yakınlaştırma Koruması & Arama Penceresi */
+      .search-input,
+      input[type="text"],
+      input[type="search"],
+      select {
+        font-size: 16px !important;
+      }
+
+      .search-modal {
+        padding: calc(1rem + env(safe-area-inset-top)) 0.75rem calc(1rem + env(safe-area-inset-bottom));
+      }
+
+      .search-hit {
+        min-height: 44px;
+        padding: 0.68rem 0.82rem;
+      }
+
+      /* Taşma Koruması */
+      .card,
+      .lab-card,
+      .hero-card,
+      .viz-frame,
+      .callout,
+      .nf-lab,
+      .quiz-card {
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 1rem max(0.75rem, env(safe-area-inset-right)) calc(2.6rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+      }
+
+      .content-container {
+        gap: 2.35rem;
+      }
+
+      /* Hero & 2x2 Kompakt KPI Izgarası */
+      .hero-card {
+        padding: 1.2rem 1rem;
+      }
+
+      .hero-eyebrow {
+        gap: 0.38rem;
+        margin-bottom: 0.72rem;
+      }
+
+      .hero-title {
+        font-size: clamp(1.42rem, 5.8vw, 1.9rem);
+        margin-bottom: 0.65rem;
+      }
+
+      .hero-lead {
+        font-size: 0.92rem;
+        line-height: 1.55;
+        margin-bottom: 1.05rem;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.62rem;
+      }
+
+      .kpi-card {
+        padding: 0.72rem 0.78rem;
+      }
+
+      .kpi-val {
+        font-size: 1.38rem;
+      }
+
+      .kpi-desc {
+        font-size: 0.74rem;
+        line-height: 1.35;
+      }
+
+      /* Bölüm ve Kart Ritmi */
+      .study-section {
+        gap: 1rem;
+      }
+
+      .section-header {
+        padding-bottom: 0.72rem;
+        gap: 0.65rem;
+      }
+
+      .section-title {
+        font-size: clamp(1.24rem, 5vw, 1.58rem);
+      }
+
+      .section-standfirst {
+        font-size: 0.91rem;
+      }
+
+      .card,
+      .lab-card {
+        padding: 1rem 0.9rem;
+      }
+
+      .lab-header {
+        margin-bottom: 0.72rem;
+        gap: 0.55rem;
+      }
+
+      .lab-title {
+        font-size: 1.12rem;
+      }
+
+      .viz-frame {
+        padding: 0.55rem;
+      }
+
+      .btn,
+      .complete-btn {
+        min-height: 44px;
+        padding: 0.48rem 0.82rem;
+        font-size: 0.82rem;
+      }
+
+      .pill,
+      .nf-pill {
+        white-space: normal;
+        line-height: 1.3;
+      }
+
+      .seg-slice {
+        font-size: 0.68rem;
+      }
+
+      /* Nükleer Lab Mobil Sekme Şeridi (Yatay Kaydırılabilir) */
+      .nf-lab {
+        padding: 1rem 0.85rem;
+        gap: 0.9rem;
+      }
+
+      .nf-tabs {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        gap: 0.42rem;
+        padding: 0.32rem;
+      }
+
+      .nf-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nf-tab {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0.44rem 0.72rem;
+        scroll-snap-align: start;
+      }
+
+      .nf-btn {
+        min-height: 44px;
+      }
+
+      .nf-btn--sm {
+        min-height: 40px;
+      }
+
+      .nf-toolbar {
+        padding: 0.62rem 0.72rem;
+      }
+
+      .nf-conversion-card {
+        padding: 0.72rem 0.65rem;
+      }
+
+      .nf-svg-box {
+        min-height: 210px;
+      }
+
+      /* 3B Kavram Kartları & Sınav Şıkları (Parmak Dostu) */
+      .flashcard {
+        min-height: 240px;
+      }
+
+      .fc-face {
+        padding: 1.1rem 1rem;
+        overflow-y: auto;
+      }
+
+      .quiz-card {
+        padding: 1rem 0.9rem;
+      }
+
+      .quiz-opt {
+        min-height: 46px;
+        padding: 0.72rem 0.82rem;
+        align-items: center;
+        font-size: 0.89rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.52rem;
+      }
+
+      .kpi-val {
+        font-size: 1.24rem;
+      }
+
+      .metric-row {
+        grid-template-columns: minmax(90px, 108px) 1fr 44px;
+        gap: 0.45rem;
+        font-size: 0.79rem;
+      }
+
+      /* Nükleer Reaktör Üst Metrikleri: Durum Rozeti üstte, 3 metrik yan yana kompakt */
+      .nf-reactor-status-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.48rem;
+      }
+
+      .nf-status-card {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding: 0.65rem 0.8rem;
+      }
+
+      .nf-metric-card {
+        padding: 0.56rem 0.6rem;
+        min-width: 0;
+      }
+
+      .nf-metric-label {
+        font-size: 0.59rem;
+      }
+
+      .nf-metric-val {
+        font-size: 1.02rem;
+      }
+
+      .nf-density-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .nf-density-amount {
+        font-size: 0.96rem;
+      }
+
+      .nf-stage-single { height: 268px; }
+      .nf-stage-chain { height: 285px; }
+      .nf-stage-reactor { height: 325px; }
+      .nf-stage-compare { height: 215px; }
+
+      .nf-canvas-overlay-top {
+        top: 0.45rem;
+        left: 0.45rem;
+        right: 0.45rem;
+      }
+
+      .nf-chip {
+        font-size: 0.64rem;
+        padding: 0.22rem 0.48rem;
+      }
+
+      .nf-rod-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nf-rod-actions .nf-btn-group {
+        width: 100%;
+      }
+
+      .nf-rod-actions .nf-btn--danger {
+        width: 100%;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding: 0.56rem 0.68rem;
+        font-size: 0.82rem;
+      }
+
+      .flashcard {
+        min-height: 256px;
+      }
+    }
+
+    @media print {
+      .mobile-sec-bar { display: none !important; }
+    }
+  </style>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Doğrudan içeriğe geç</a>
@@ -2186,6 +2688,18 @@ details.accordion[open] summary {
       </button>
     </div>
   </header>
+
+  <!-- Yalnızca Mobilde Görünen Yatay 8 Bölüm Geçiş Şeridi -->
+  <nav class="mobile-sec-bar" id="mobile-sec-bar" aria-label="Bölümler arası hızlı geçiş">
+    <a class="mobile-sec-pill active" href="#bolum-1" data-sec="bolum-1"><span class="m-num">01</span><span>Temeller</span></a>
+    <a class="mobile-sec-pill" href="#bolum-2" data-sec="bolum-2"><span class="m-num">02</span><span>Ulaşım</span></a>
+    <a class="mobile-sec-pill" href="#bolum-3" data-sec="bolum-3"><span class="m-num">03</span><span>Modeller</span></a>
+    <a class="mobile-sec-pill" href="#bolum-4" data-sec="bolum-4"><span class="m-num">04</span><span>Enerji &amp; Nükleer</span></a>
+    <a class="mobile-sec-pill" href="#bolum-5" data-sec="bolum-5"><span class="m-num">05</span><span>Batı Kuşağı</span></a>
+    <a class="mobile-sec-pill" href="#bolum-6" data-sec="bolum-6"><span class="m-num">06</span><span>Doğu Asya</span></a>
+    <a class="mobile-sec-pill" href="#bolum-7" data-sec="bolum-7"><span class="m-num">07</span><span>Türkiye</span></a>
+    <a class="mobile-sec-pill" href="#bolum-8" data-sec="bolum-8"><span class="m-num">08</span><span>Kart &amp; Sınav</span></a>
+  </nav>
 
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
@@ -4671,6 +5185,7 @@ function toggleSidebar(force) {
   const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
   sb.classList.toggle('open', open);
   bd.classList.toggle('open', open);
+  document.body.classList.toggle('mobile-drawer-open', open);
 }
 
 function toggleSectionDone(secId) {
@@ -4688,7 +5203,7 @@ function syncCompletionUI() {
     btn.classList.toggle('is-done', done);
     btn.textContent = done ? '✓ Tamamlandı' : 'Tamamlandı İşaretle';
   });
-  document.querySelectorAll('.nav-item[data-sec]').forEach(a => {
+  document.querySelectorAll('.nav-item[data-sec], .mobile-sec-pill[data-sec]').forEach(a => {
     const id = a.getAttribute('data-sec');
     a.classList.toggle('done', completedSections.has(id));
   });
@@ -4709,12 +5224,40 @@ function initScrollTracking() {
 
   const sections = document.querySelectorAll('.study-section');
   const navLinks = document.querySelectorAll('.nav-item[data-sec]');
+  const mobileBar = document.getElementById('mobile-sec-bar');
+  const mobilePills = document.querySelectorAll('.mobile-sec-pill[data-sec]');
+
+  function syncActiveMobilePill(id) {
+    if (!mobileBar || !mobilePills.length) return;
+    let activePill = null;
+    mobilePills.forEach(p => {
+      const isAct = p.getAttribute('data-sec') === id;
+      p.classList.toggle('active', isAct);
+      if (isAct) activePill = p;
+    });
+    if (activePill && mobileBar.offsetParent !== null) {
+      const targetLeft = activePill.offsetLeft - (mobileBar.clientWidth / 2) + (activePill.offsetWidth / 2);
+      mobileBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+  }
+
+  mobilePills.forEach(p => {
+    p.addEventListener('click', () => {
+      syncActiveMobilePill(p.getAttribute('data-sec'));
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) toggleSidebar(false);
+  });
+
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (e.isIntersecting) {
           const id = e.target.id;
           navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === id));
+          syncActiveMobilePill(id);
         }
       });
     }, { rootMargin: '-20% 0px -65% 0px' });
@@ -5211,11 +5754,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       function drawLabelPill(ctx, x, y, text, accentColor) {
         ctx.save();
-        ctx.font = '700 11.5px ' + palette.fontMono;
+        var cw = (ctx.canvas && ctx.canvas.clientWidth) ? ctx.canvas.clientWidth : 600;
+        var compact = cw < 420;
+        ctx.font = '700 ' + (compact ? '10px ' : '11.5px ') + palette.fontMono;
         var tw = ctx.measureText(text).width;
-        var pw = tw + 14;
-        var ph = 22;
-        var rx = x - pw / 2;
+        var pw = tw + (compact ? 11 : 14);
+        var ph = compact ? 20 : 22;
+        var rx = clamp(x - pw / 2, 6, Math.max(6, cw - pw - 6));
         var ry = y - ph / 2;
 
         ctx.fillStyle = palette.bgElevated;
@@ -5229,7 +5774,197 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillStyle = palette.ink;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, x, y + 0.5);
+        ctx.fillText(text, rx + pw / 2, y + 0.5);
+        ctx.restore();
+      }
+
+      /* Ortak Bilimsel Nötron Enjektörü (Sekme 01 & Sekme 02) */
+      function getInjectorMuzzle(px, py, angle, scale) {
+        var len = 64 * scale;
+        return {
+          mx: px + Math.cos(angle) * len,
+          my: py + Math.sin(angle) * len
+        };
+      }
+
+      function drawNeutronInjector(ctx, opts) {
+        var px = opts.x;
+        var py = opts.y;
+        var angle = opts.angle || 0;
+        var scale = opts.scale || 1;
+        var recoil = opts.recoil || 0;
+        var trig = opts.triggerPress || 0;
+        var pulseT = opts.pulseT || 0;
+        var showReady = !!opts.showReady;
+        var hovered = !!opts.hovered;
+        var showProtractor = !!opts.showProtractor;
+
+        // Yaylı 6–8 px geri tepme eğrisi
+        var springRecoil = recoil > 0
+          ? recoil * 7.5 * (1 - 0.16 * Math.sin(recoil * Math.PI * 2))
+          : 0;
+
+        ctx.save();
+        ctx.translate(px, py);
+
+        // Sekme 02 için ince ±35° nişan yayı
+        if (showProtractor) {
+          var maxA = (35 * Math.PI) / 180;
+          ctx.save();
+          ctx.strokeStyle = palette.border;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 56 * scale, -maxA, maxA);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Uç çentikleri
+          [-maxA, 0, maxA].forEach(function (a) {
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 51 * scale, Math.sin(a) * 51 * scale);
+            ctx.lineTo(Math.cos(a) * 59 * scale, Math.sin(a) * 59 * scale);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Alt montaj/eksen kaidesi
+        ctx.save();
+        ctx.fillStyle = palette.bgSubtle;
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 13 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Namluyu açıya çevir ve yaylı geri tepme uygula
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        ctx.translate(-springRecoil, 0);
+
+        // Hover parıltısı
+        if (hovered) {
+          ctx.save();
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = palette.coralBright;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(-25, -26, 92, 46, 12) : ctx.rect(-25, -26, 92, 46);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 1. Üstte belirgin kırmızı/mercan tetik düğmesi (--coral)
+        var pressDy = trig * 4.2;
+        ctx.fillStyle = palette.borderStrong;
+        ctx.fillRect(-3.5, -18 + pressDy, 7, 5);
+
+        ctx.fillStyle = hovered ? palette.coralBright : palette.coral;
+        ctx.strokeStyle = palette.isDark ? palette.ink : palette.borderStrong;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-10.5, -23.5 + pressDy, 21, 7.5, 3.5) : ctx.rect(-10.5, -23.5 + pressDy, 21, 7.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tetik üst parlak çizgisi
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        ctx.fillRect(-7, -22 + pressDy, 14, 1.8);
+
+        // 2. Namlu (tapered bilimsel enjektör namlusu)
+        ctx.fillStyle = palette.bgSubtle;
+        ctx.strokeStyle = palette.isDark ? palette.inkSecondary : palette.ink;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.moveTo(15, -8.5);
+        ctx.lineTo(59, -5.5);
+        ctx.lineTo(63, -7);
+        ctx.lineTo(63, 7);
+        ctx.lineTo(59, 5.5);
+        ctx.lineTo(15, 8.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Namlu içi hızlandırıcı kanal
+        ctx.fillStyle = palette.accentSoft;
+        ctx.fillRect(16, -2.8, 43, 5.6);
+
+        // 3. Namlu üzerinde 3 odaklama halkası (focusing rings)
+        [26, 37.5, 49].forEach(function (rx) {
+          ctx.fillStyle = palette.accent;
+          ctx.strokeStyle = palette.isDark ? palette.ink : palette.borderStrong;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(rx - 2.6, -9.2, 5.2, 18.4, 2) : ctx.rect(rx - 2.6, -9.2, 5.2, 18.4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.32)';
+          ctx.fillRect(rx - 1.1, -7.2, 1.4, 14.4);
+        });
+
+        // Namlu ucu (emisyon ağızlığı)
+        ctx.fillStyle = palette.accentBright;
+        ctx.fillRect(58.5, -6.4, 4.8, 12.8);
+
+        // 4. Kompakt ana gövde (chassis)
+        ctx.fillStyle = palette.bgElevated;
+        ctx.strokeStyle = palette.isDark ? palette.ink : palette.borderStrong;
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-21, -14.5, 39, 29, 7) : ctx.rect(-21, -14.5, 39, 29);
+        ctx.fill();
+        ctx.stroke();
+
+        // Gövde içi teknik pencere + durum LED'i
+        ctx.fillStyle = palette.bgSubtle;
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-15.5, -9, 24, 18, 4) : ctx.rect(-15.5, -9, 24, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Durum LED'i
+        ctx.fillStyle = showReady ? palette.emeraldBright : palette.amberBright;
+        ctx.beginPath();
+        ctx.arc(-9.5, 0, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gövde içi mini n⁰ simgesi
+        ctx.fillStyle = palette.ink;
+        ctx.font = '700 9px ' + palette.fontMono;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('n⁰', 1, 0.5);
+
+        // 5. Atışa hazır nabız gibi parlayan nötron (namlu ucunda)
+        if (showReady) {
+          var pGlow = 0.5 + 0.5 * Math.sin(pulseT * 4.8);
+          ctx.save();
+          var g = ctx.createRadialGradient(55.5, 0, 1, 55.5, 0, 10 + pGlow * 5);
+          g.addColorStop(0, palette.accentBright);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.45 + pGlow * 0.4;
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(55.5, 0, 10 + pGlow * 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = palette.accentBright;
+          ctx.beginPath();
+          ctx.arc(55.5, 0, 4 + pGlow * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(54.3, -1.2, 1.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         ctx.restore();
       }
 
@@ -5262,7 +5997,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         window.requestAnimationFrame(function () {
           resizeAllCanvases();
-          if (tabName === 'chain' && !chainState.initialized) {
+          if (tabName === 'chain' && (!chainState.initialized || (!chainState.started && Math.abs((chainState.layoutW || 0) - (canvases.chain ? canvases.chain.w : 0)) > 20))) {
             initChainChamber();
           }
           if (tabName === 'reactor' && !reactorState.initialized) {
@@ -5343,6 +6078,8 @@ document.addEventListener('DOMContentLoaded', () => {
         timer: 0,
         ambientT: 0,
         recoil: 0,
+        triggerPress: 0,
+        injectorHover: false,
         channel: FISSION_CHANNELS[0],
         neutron: { x: 0, y: 0, vx: 0, trail: [] },
         daughters: [],
@@ -5351,13 +6088,31 @@ document.addEventListener('DOMContentLoaded', () => {
         sparks: []
       };
 
+      function getSingleInjectorGeom(w, h) {
+        var narrow = w < 420;
+        var scale = narrow ? 0.78 : 1.0;
+        var px = narrow ? 34 : Math.max(54, w * 0.10);
+        var py = h * 0.52;
+        var m = getInjectorMuzzle(px, py, 0, scale);
+        return {
+          px: px,
+          py: py,
+          scale: scale,
+          mx: m.mx,
+          my: m.my,
+          targetX: narrow ? w * 0.58 : w * 0.54
+        };
+      }
+
       function drawWasteSubBadge(ctx, x, y, text) {
         ctx.save();
-        ctx.font = '700 9.5px ' + palette.fontMono;
+        var cw = (ctx.canvas && ctx.canvas.clientWidth) ? ctx.canvas.clientWidth : 600;
+        var compact = cw < 420;
+        ctx.font = '700 ' + (compact ? '8.8px ' : '9.5px ') + palette.fontMono;
         var tw = ctx.measureText(text).width;
-        var pw = tw + 12;
-        var ph = 18;
-        var rx = x - pw / 2;
+        var pw = tw + (compact ? 10 : 12);
+        var ph = compact ? 16.5 : 18;
+        var rx = clamp(x - pw / 2, 6, Math.max(6, cw - pw - 6));
         var ry = y - ph / 2;
 
         ctx.fillStyle = palette.coralSoft;
@@ -5371,7 +6126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillStyle = palette.coral;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, x, y + 0.5);
+        ctx.fillText(text, rx + pw / 2, y + 0.5);
         ctx.restore();
       }
 
@@ -5426,6 +6181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         singleState.phase = 'ready';
         singleState.timer = 0;
         singleState.recoil = 0;
+        singleState.triggerPress = 0;
         singleState.neutron = { x: 0, y: 0, vx: 0, trail: [] };
         singleState.daughters = [];
         singleState.emittedNeutrons = [];
@@ -5441,14 +6197,16 @@ document.addEventListener('DOMContentLoaded', () => {
         singleState.channel = FISSION_CHANNELS[Math.floor(Math.random() * FISSION_CHANNELS.length)];
         singleState.phase = 'approach';
         singleState.recoil = 1;
-        var emitterTipX = Math.max(82, c.w * 0.16);
-        var cy = c.h * 0.52;
+        singleState.triggerPress = 1;
+        var geom = getSingleInjectorGeom(c.w, c.h);
         singleState.neutron = {
-          x: emitterTipX,
-          y: cy,
-          vx: Math.max(190, c.w * 0.34),
-          trail: [{ x: emitterTipX, y: cy }]
+          x: geom.mx,
+          y: geom.my,
+          vx: Math.max(185, (geom.targetX - geom.mx) * 0.95),
+          trail: [{ x: geom.mx, y: geom.my }]
         };
+        singleState.rings.push({ x: geom.mx, y: geom.my, r: 4, maxR: 28, alpha: 0.9, color: palette.accentBright });
+        singleState.rings.push({ x: geom.mx, y: geom.my, r: 2, maxR: 17, alpha: 0.75, color: palette.coralBright });
         updateSingleNarrator('approach');
       }
 
@@ -5467,8 +6225,27 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (canvases.single && canvases.single.el) {
-        canvases.single.el.addEventListener('click', function () {
-          if (singleState.phase === 'ready' || (singleState.phase === 'split' && singleState.timer > 1.8)) {
+        var sCanvas = canvases.single.el;
+        var isPointOnSingleInjector = function (clientX, clientY) {
+          var rect = sCanvas.getBoundingClientRect();
+          var x = clientX - rect.left;
+          var y = clientY - rect.top;
+          var g = getSingleInjectorGeom(canvases.single.w, canvases.single.h);
+          return x >= g.px - 34 && x <= g.mx + 22 && y >= g.py - 46 && y <= g.py + 46;
+        };
+        sCanvas.addEventListener('pointermove', function (e) {
+          var hit = isPointOnSingleInjector(e.clientX, e.clientY);
+          singleState.injectorHover = hit;
+          sCanvas.style.cursor = hit ? 'pointer' : 'default';
+        });
+        sCanvas.addEventListener('pointerleave', function () {
+          singleState.injectorHover = false;
+          sCanvas.style.cursor = 'default';
+        });
+        sCanvas.addEventListener('pointerdown', function (e) {
+          if (isPointOnSingleInjector(e.clientX, e.clientY)) {
+            fireSingle();
+          } else if (singleState.phase === 'ready' || (singleState.phase === 'split' && singleState.timer > 1.8)) {
             fireSingle();
           }
         });
@@ -5480,10 +6257,12 @@ document.addEventListener('DOMContentLoaded', () => {
         var speedScale = singleState.slowMotion ? 0.45 : 1.0;
         var sdt = dt * speedScale;
         singleState.ambientT += sdt;
-        if (singleState.recoil > 0) singleState.recoil = Math.max(0, singleState.recoil - dt * 3.5);
+        if (singleState.recoil > 0) singleState.recoil = Math.max(0, singleState.recoil - dt * 3.1);
+        if (singleState.triggerPress > 0) singleState.triggerPress = Math.max(0, singleState.triggerPress - dt * 4.8);
 
-        var targetX = c.w * 0.52;
-        var cy = c.h * 0.52;
+        var geom = getSingleInjectorGeom(c.w, c.h);
+        var targetX = geom.targetX;
+        var cy = geom.py;
 
         if (singleState.phase === 'approach') {
           singleState.neutron.x += singleState.neutron.vx * sdt;
@@ -5607,56 +6386,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
         drawTechGrid(ctx, w, h, 36);
 
-        var emitterX = Math.max(46, w * 0.11);
-        var emitterTipX = Math.max(84, w * 0.16);
-        var targetX = w * 0.52;
-        var cy = h * 0.52;
+        var geom = getSingleInjectorGeom(w, h);
+        var targetX = geom.targetX;
+        var cy = geom.py;
 
         ctx.save();
         ctx.setLineDash([5, 6]);
         ctx.strokeStyle = palette.border;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(emitterTipX + 6, cy);
-        ctx.lineTo(targetX - 42, cy);
+        ctx.moveTo(geom.mx + 4, cy);
+        ctx.lineTo(targetX - (w < 420 ? 36 : 44), cy);
         ctx.stroke();
         ctx.setLineDash([]);
 
         ctx.strokeStyle = palette.border;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(targetX, cy, 52, 0, Math.PI * 2);
+        ctx.arc(targetX, cy, w < 420 ? 44 : 52, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
+        // Modern Bilimsel Nötron Enjektörü
+        drawNeutronInjector(ctx, {
+          x: geom.px,
+          y: geom.py,
+          angle: 0,
+          scale: geom.scale,
+          recoil: singleState.recoil,
+          triggerPress: singleState.triggerPress,
+          pulseT: singleState.ambientT,
+          showReady: singleState.phase === 'ready',
+          hovered: singleState.injectorHover,
+          showProtractor: false
+        });
+
+        // Enjektör altı sade etiket / etkileşim ipucu
         ctx.save();
-        var rec = singleState.recoil * 6;
-        ctx.translate(-rec, 0);
-        ctx.fillStyle = palette.bgElevated;
-        ctx.strokeStyle = palette.borderStrong;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(emitterX - 30, cy - 22, emitterTipX - emitterX + 26, 44, 8) : ctx.rect(emitterX - 30, cy - 22, emitterTipX - emitterX + 26, 44);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = palette.accent;
-        ctx.fillRect(emitterTipX - 8, cy - 9, 10, 18);
-
-        ctx.fillStyle = palette.inkSecondary;
-        ctx.font = '700 10px ' + palette.fontMono;
+        ctx.fillStyle = palette.inkMuted;
+        ctx.font = '700 ' + (w < 420 ? '8.5px ' : '9.5px ') + palette.fontMono;
         ctx.textAlign = 'center';
-        ctx.fillText('NÖTRON', (emitterX - 30 + emitterTipX) / 2, cy - 3);
-        ctx.fillText('KAYNAĞI', (emitterX - 30 + emitterTipX) / 2, cy + 10);
-        ctx.restore();
-
+        var labelCx = geom.px + 18 * geom.scale;
+        ctx.fillText('NÖTRON ENJEKTÖRÜ', Math.max(54, labelCx), cy + 31 * geom.scale);
         if (singleState.phase === 'ready') {
-          var pulse = Math.sin(singleState.ambientT * 4) * 2.5;
-          drawNeutronParticle(ctx, emitterTipX + 10 + pulse, cy, 6.2, null);
+          ctx.fillStyle = palette.coral;
+          ctx.font = '600 ' + (w < 420 ? '8px ' : '8.5px ') + palette.fontMono;
+          ctx.fillText('Tetiğe tıkla / dokun', Math.max(54, labelCx), cy + 43 * geom.scale);
         }
+        ctx.restore();
 
         if (singleState.phase === 'approach') {
-          drawNeutronParticle(ctx, singleState.neutron.x, singleState.neutron.y, 6.5, singleState.neutron.trail);
+          drawNeutronParticle(ctx, singleState.neutron.x, singleState.neutron.y, 6.2, singleState.neutron.trail);
         }
 
         singleState.rings.forEach(function (ring) {
@@ -5682,8 +6462,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (singleState.phase === 'ready' || singleState.phase === 'approach') {
           var breathe = 1 + Math.sin(singleState.ambientT * 2.6) * 0.025;
-          drawNucleonCluster(ctx, targetX, cy, 34, 34, 0.5, palette.amberBright, palette.accent, breathe, 2 - breathe, palette.amberBright, 0.14);
-          drawLabelPill(ctx, targetX, cy + 54, '²³⁵U · Uranyum-235 (92p · 143n)', palette.amberBright);
+          drawNucleonCluster(ctx, targetX, cy, w < 420 ? 29 : 34, 34, 0.5, palette.amberBright, palette.accent, breathe, 2 - breathe, palette.amberBright, 0.14);
+          drawLabelPill(ctx, targetX, cy + (w < 420 ? 48 : 54), w < 420 ? '²³⁵U · Uranyum-235 (92p)' : '²³⁵U · Uranyum-235 (92p · 143n)', palette.amberBright);
         } else if (singleState.phase === 'u236') {
           var prog = clamp(singleState.timer / 1.25, 0, 1);
           var vibX = Math.sin(singleState.timer * 42) * (3 + prog * 5);
@@ -5803,8 +6583,36 @@ document.addEventListener('DOMContentLoaded', () => {
         history: [],
         sampleTimer: 0,
         started: false,
-        peakAnnounced: false
+        peakAnnounced: false,
+        aimAngle: 0,
+        recoil: 0,
+        triggerPress: 0,
+        ambientT: 0,
+        aiming: false,
+        pointerMoved: false,
+        downPos: null,
+        injectorHover: false
       };
+
+      var CHAIN_MAX_ANGLE = (35 * Math.PI) / 180;
+
+      function getChainInjectorGeom(w, h) {
+        var narrow = w < 420;
+        var scale = narrow ? 0.68 : 0.86;
+        var px = narrow ? 24 : 34;
+        var py = h * 0.53;
+        var m = getInjectorMuzzle(px, py, chainState.aimAngle, scale);
+        var chamberLeft = narrow ? 82 : 108;
+        return {
+          px: px,
+          py: py,
+          scale: scale,
+          mx: m.mx,
+          my: m.my,
+          chamberLeft: chamberLeft,
+          narrow: narrow
+        };
+      }
 
       function sliderToEnrichment(v) {
         var n = Number(v);
@@ -5866,12 +6674,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         var w = c.w || 580;
         var h = c.h || 360;
-        var padX = 48;
-        var padTop = 50;
-        var padBot = 30;
-        var cols = 12;
+        chainState.layoutW = w;
+        var ig = getChainInjectorGeom(w, h);
+        var narrow = ig.narrow;
+        var padLeft = ig.chamberLeft + (narrow ? 18 : 16);
+        var padRight = narrow ? 18 : 26;
+        var padTop = narrow ? 74 : 50;
+        var padBot = narrow ? 22 : 30;
+        var cols = narrow ? 8 : 10;
         var rows = 8;
-        var cellW = (w - padX * 2) / (cols - 1);
+        var cellW = (w - padLeft - padRight) / (cols - 1);
         var cellH = (h - padTop - padBot) / (rows - 1);
         var total = cols * rows;
 
@@ -5887,7 +6699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         var targetU235 = Math.max(2, Math.round(total * clamp(activeFraction, 0.02, 0.92)));
 
         var indices = [];
-        var starterIndex = Math.floor(rows / 2) * cols + 1;
+        var starterIndex = Math.floor(rows / 2) * cols;
         for (var idx = 0; idx < total; idx++) {
           if (idx !== starterIndex) indices.push(idx);
         }
@@ -5907,16 +6719,18 @@ document.addEventListener('DOMContentLoaded', () => {
         for (var r = 0; r < rows; r++) {
           for (var col = 0; col < cols; col++) {
             var id = r * cols + col;
-            var jx = (r % 2 === 0 ? 0 : cellW * 0.24) + (Math.random() - 0.5) * cellW * 0.28;
-            var jy = (Math.random() - 0.5) * cellH * 0.28;
+            var jx = (r % 2 === 0 ? 0 : cellW * 0.22) + (Math.random() - 0.5) * cellW * 0.24;
+            var jy = (Math.random() - 0.5) * cellH * 0.26;
             var is235 = !!u235Set[id];
             if (is235) count235++;
+            var nxPos = id === starterIndex ? padLeft : clamp(padLeft + col * cellW + jx, padLeft, w - padRight);
+            var nyPos = id === starterIndex ? ig.py : clamp(padTop + r * cellH + jy, narrow ? 70 : 44, h - 18);
             chainState.nuclei.push({
-              x: clamp(padX + col * cellW + jx, 26, w - 26),
-              y: clamp(padTop + r * cellH + jy, 44, h - 22),
+              x: nxPos,
+              y: nyPos,
               type: is235 ? 'u235' : 'u238',
               state: 'intact',
-              radius: is235 ? 10.5 : 9.5,
+              radius: narrow ? (is235 ? 9.2 : 8.2) : (is235 ? 10.5 : 9.5),
               pulse: 0
             });
           }
@@ -5924,7 +6738,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chainState.totalU235 = count235;
         chainState.history.push({ fissions: 0, neutrons: 0 });
         updateChainMetrics();
-        if (chainEl.regime) chainEl.regime.textContent = 'Durum: Ateşlemeye Hazır';
+        if (chainEl.regime) chainEl.regime.textContent = 'Durum: Nişan Al & Ateşle';
       }
 
       function fireChainNeutron() {
@@ -5932,34 +6746,111 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!c) return;
         if (!chainState.initialized) initChainChamber();
 
-        var target = null;
-        for (var i = 0; i < chainState.nuclei.length; i++) {
-          var n = chainState.nuclei[i];
-          if (n.type === 'u235' && n.state === 'intact') {
-            if (!target || n.x < target.x) target = n;
-          }
-        }
-        if (!target) {
+        // Tüm U-235'ler bölündüyse açıyı koruyarak odayı tazele
+        var hasIntact235 = chainState.nuclei.some(function (n) {
+          return n.type === 'u235' && n.state === 'intact';
+        });
+        if (!hasIntact235) {
           initChainChamber();
-          target = chainState.nuclei.find(function (x) { return x.type === 'u235'; });
         }
-        var startX = 18;
-        var startY = target ? target.y : c.h * 0.52;
-        var dx = (target ? target.x : c.w * 0.5) - startX;
-        var dy = (target ? target.y : c.h * 0.52) - startY;
-        var dist = Math.hypot(dx, dy) || 1;
-        var speed = 235;
+
+        var ig = getChainInjectorGeom(c.w, c.h);
+        var ang = chainState.aimAngle;
+        var speed = 240;
+
+        chainState.recoil = 1;
+        chainState.triggerPress = 1;
+        chainState.flashes.push({ x: ig.mx, y: ig.my, r: 4, maxR: 24, alpha: 0.9, color: palette.accentBright });
+        chainState.flashes.push({ x: ig.mx, y: ig.my, r: 2, maxR: 15, alpha: 0.75, color: palette.coralBright });
+
         chainState.neutrons.push({
-          x: startX,
-          y: startY,
-          vx: (dx / dist) * speed,
-          vy: (dy / dist) * speed,
+          x: ig.mx,
+          y: ig.my,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
           bounces: 0,
-          trail: [{ x: startX, y: startY }],
+          entered: false,
+          trail: [{ x: ig.mx, y: ig.my }],
           age: 0
         });
         chainState.started = true;
         if (chainEl.regime) chainEl.regime.textContent = 'Durum: Reaksiyon Aktif';
+      }
+
+      if (canvases.chain && canvases.chain.el) {
+        var cCanvas = canvases.chain.el;
+        var isPointOnChainInjector = function (x, y, ig) {
+          return x >= ig.px - 30 && x <= ig.px + 72 * ig.scale && y >= ig.py - 44 && y <= ig.py + 44;
+        };
+        var updateChainAimFromClient = function (clientX, clientY) {
+          var rect = cCanvas.getBoundingClientRect();
+          var x = clientX - rect.left;
+          var y = clientY - rect.top;
+          var ig = getChainInjectorGeom(canvases.chain.w, canvases.chain.h);
+          var dx = Math.max(18, x - ig.px);
+          var dy = y - ig.py;
+          chainState.aimAngle = clamp(Math.atan2(dy, dx), -CHAIN_MAX_ANGLE, CHAIN_MAX_ANGLE);
+        };
+
+        cCanvas.addEventListener('pointerdown', function (e) {
+          var rect = cCanvas.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          chainState.aiming = true;
+          chainState.pointerMoved = false;
+          chainState.downPos = { x: x, y: y };
+          cCanvas.setPointerCapture && cCanvas.setPointerCapture(e.pointerId);
+          var ig = getChainInjectorGeom(canvases.chain.w, canvases.chain.h);
+          if (!isPointOnChainInjector(x, y, ig)) {
+            updateChainAimFromClient(e.clientX, e.clientY);
+          }
+        });
+
+        cCanvas.addEventListener('pointermove', function (e) {
+          var rect = cCanvas.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var ig = getChainInjectorGeom(canvases.chain.w, canvases.chain.h);
+
+          if (chainState.aiming) {
+            if (chainState.downPos && Math.hypot(x - chainState.downPos.x, y - chainState.downPos.y) > 7) {
+              chainState.pointerMoved = true;
+            }
+            if (chainState.pointerMoved) {
+              updateChainAimFromClient(e.clientX, e.clientY);
+            }
+            cCanvas.style.cursor = 'crosshair';
+          } else {
+            var hit = isPointOnChainInjector(x, y, ig);
+            chainState.injectorHover = hit;
+            cCanvas.style.cursor = hit ? 'pointer' : 'crosshair';
+          }
+        });
+
+        var endChainPointer = function (e) {
+          if (!chainState.aiming) return;
+          var rect = cCanvas.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var ig = getChainInjectorGeom(canvases.chain.w, canvases.chain.h);
+          if (!chainState.pointerMoved && isPointOnChainInjector(x, y, ig)) {
+            fireChainNeutron();
+          }
+          chainState.aiming = false;
+          chainState.downPos = null;
+        };
+
+        cCanvas.addEventListener('pointerup', endChainPointer);
+        cCanvas.addEventListener('pointercancel', function () {
+          chainState.aiming = false;
+          chainState.downPos = null;
+        });
+        cCanvas.addEventListener('pointerleave', function () {
+          if (!chainState.aiming) {
+            chainState.injectorHover = false;
+            cCanvas.style.cursor = 'default';
+          }
+        });
       }
 
       function updateChainMetrics() {
@@ -6002,18 +6893,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!c || !chainState.initialized) return;
         var w = c.w;
         var h = c.h;
+        var ig = getChainInjectorGeom(w, h);
+        var leftWall = ig.chamberLeft - 4;
+
+        chainState.ambientT += dt;
+        if (chainState.recoil > 0) chainState.recoil = Math.max(0, chainState.recoil - dt * 3.1);
+        if (chainState.triggerPress > 0) chainState.triggerPress = Math.max(0, chainState.triggerPress - dt * 4.8);
 
         for (var i = chainState.neutrons.length - 1; i >= 0; i--) {
           var n = chainState.neutrons[i];
           n.age += dt;
           n.x += n.vx * dt;
           n.y += n.vy * dt;
+          if (!n.entered && n.x >= leftWall + 4) n.entered = true;
           n.trail.push({ x: n.x, y: n.y });
           if (n.trail.length > 12) n.trail.shift();
 
           var out = false;
           if (chainState.reflector && n.bounces < 2) {
-            if (n.x < 12) { n.x = 12; n.vx = Math.abs(n.vx); n.bounces++; }
+            if (n.entered && n.x < leftWall) { n.x = leftWall; n.vx = Math.abs(n.vx); n.bounces++; }
             if (n.x > w - 12) { n.x = w - 12; n.vx = -Math.abs(n.vx); n.bounces++; }
             if (n.y < 38) { n.y = 38; n.vy = Math.abs(n.vy); n.bounces++; }
             if (n.y > h - 12) { n.y = h - 12; n.vy = -Math.abs(n.vy); n.bounces++; }
@@ -6125,14 +7023,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
         drawTechGrid(ctx, w, h, 32);
 
+        var ig = getChainInjectorGeom(w, h);
+        var leftWall = ig.chamberLeft - 4;
+
         if (chainState.reflector) {
           ctx.save();
           ctx.strokeStyle = palette.accentBright;
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.2;
           ctx.setLineDash([8, 5]);
-          ctx.strokeRect(8, 34, w - 16, h - 42);
+          var refTop = ig.narrow ? 56 : 34;
+          ctx.strokeRect(leftWall, refTop, w - leftWall - 8, h - refTop - 8);
           ctx.restore();
         }
+
+        // Namlu doğrultusunda ince, soluk kesikli nişan hattı
+        ctx.save();
+        var rayLen = Math.max(w, h);
+        var rx2 = ig.mx + Math.cos(chainState.aimAngle) * rayLen;
+        var ry2 = ig.my + Math.sin(chainState.aimAngle) * rayLen;
+        ctx.beginPath();
+        ctx.rect(ig.px, 34, w - ig.px - 8, h - 42);
+        ctx.clip();
+        ctx.strokeStyle = palette.accentBright;
+        ctx.globalAlpha = chainState.aiming ? 0.58 : 0.34;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(ig.mx + Math.cos(chainState.aimAngle) * 4, ig.my + Math.sin(chainState.aimAngle) * 4);
+        ctx.lineTo(rx2, ry2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Sol kenarda ±35° nişan alınabilen Nötron Enjektörü
+        drawNeutronInjector(ctx, {
+          x: ig.px,
+          y: ig.py,
+          angle: chainState.aimAngle,
+          scale: ig.scale,
+          recoil: chainState.recoil,
+          triggerPress: chainState.triggerPress,
+          pulseT: chainState.ambientT,
+          showReady: chainState.neutrons.length === 0,
+          hovered: chainState.injectorHover || chainState.aiming,
+          showProtractor: true
+        });
+
+        // Açı göstergesi ve mini yönlendirme etiketi
+        var deg = Math.round((-chainState.aimAngle * 180) / Math.PI);
+        var degStr = (deg > 0 ? '+' : '') + deg + '°';
+        ctx.save();
+        ctx.fillStyle = palette.accent;
+        ctx.font = '700 ' + (ig.narrow ? '8.5px ' : '9.5px ') + palette.fontMono;
+        ctx.textAlign = 'center';
+        ctx.fillText('Açı: ' + degStr, Math.max(32, ig.px + 10), ig.py + (ig.narrow ? 42 : 50));
+        ctx.fillStyle = palette.inkMuted;
+        ctx.font = '600 ' + (ig.narrow ? '7.5px ' : '8px ') + palette.fontMono;
+        ctx.fillText('±35° Nişan Al', Math.max(36, ig.px + 14), ig.py + (ig.narrow ? 53 : 62));
+        ctx.restore();
 
         chainState.nuclei.forEach(function (nuc) {
           ctx.save();
@@ -6852,10 +7800,10 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 9px ' + palette.fontMono;
+        ctx.font = '700 ' + (w < 390 ? '8px ' : '9px ') + palette.fontMono;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('BOR / KADMİYUM ÇUBUKLARI ↕', (firstRodX + lastRodX) / 2, bridgeY + 6.5);
+        ctx.fillText(w < 390 ? 'BOR / KADMİYUM ↕' : 'BOR / KADMİYUM ÇUBUKLARI ↕', (firstRodX + lastRodX) / 2, bridgeY + 6.5);
         ctx.restore();
 
         reactorState.fissionGlows.forEach(function (gl) {
@@ -6887,9 +7835,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         ctx.fillStyle = palette.inkSecondary;
-        ctx.font = '700 10px ' + palette.fontMono;
+        ctx.font = '700 ' + (w < 390 ? '8.8px ' : '10px ') + palette.fontMono;
         ctx.textAlign = 'center';
-        ctx.fillText('BASINÇLI SU REAKTÖRÜ (PWR) · YAKIT & KONTROL ÇUBUKLARI', w / 2, h - 12);
+        ctx.fillText(w < 390 ? 'PWR ÇEKİRDEĞİ · YAKIT & KONTROL ÇUBUKLARI' : 'BASINÇLI SU REAKTÖRÜ (PWR) · YAKIT & KONTROL ÇUBUKLARI', w / 2, h - 12);
 
         ctx.restore();
         ctx.restore();
