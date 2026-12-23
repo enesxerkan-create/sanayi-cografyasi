@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartoğrafya Çalışma Stüdyosu — İnteraktif Ders Atlası ve Simülatörler</title>
+  <style>
+/* ==========================================================================
+   KARTOĞRAFYA ÇALIŞMA STÜDYOSU — MODERN BİLİMSEL ATLAS TASARIM SİSTEMİ
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f6f5f0;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #eeece4;
+  --bg-inset: #e6e3d8;
+  --sidebar-bg: #fbfaf7;
+
+  /* Text */
+  --ink: #131920;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  /* Borders */
+  --border: #ddd9cd;
+  --border-strong: #1c2834;
+  --border-subtle: #eae7dd;
+
+  /* Brand & Scientific Accents */
+  --accent: #17594a;
+  --accent-bright: #0f766e;
+  --accent-soft: #dff4ee;
+  --accent-ink: #ffffff;
+
+  --amber: #b45309;
+  --amber-bright: #f59e0b;
+  --amber-soft: #fef3c7;
+
+  --emerald: #047857;
+  --emerald-bright: #10b981;
+  --emerald-soft: #d1fae5;
+
+  --coral: #be123c;
+  --coral-bright: #e11d48;
+  --coral-soft: #ffe4e6;
+
+  --violet: #6d28d9;
+  --violet-soft: #ede9fe;
+
+  /* Hydro Visualization Tokens */
+  --viz-sky: #eef7fb;
+  --viz-water: #0284c7;
+  --viz-water-deep: #0c4a6e;
+  --viz-water-salt: #b45309;
+  --viz-soil: #d6c8b0;
+  --viz-rock: #9ca3af;
+  --viz-rock-imp: #64748b;
+  --viz-karst: #cbd5e1;
+
+  /* Typography */
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Layout */
+  --sidebar-w: 288px;
+  --topbar-h: 60px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.14);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b1118;
+  --bg-elevated: #121b26;
+  --bg-subtle: #182330;
+  --bg-inset: #1f2d3d;
+  --sidebar-bg: #0e1620;
+
+  --ink: #eef4fa;
+  --ink-secondary: #a8b9cc;
+  --ink-muted: #7c90a6;
+
+  --border: #243344;
+  --border-strong: #38bdf8;
+  --border-subtle: #1a2634;
+
+  --accent: #2dd4bf;
+  --accent-bright: #14b8a6;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-ink: #07131d;
+
+  --amber: #fbbf24;
+  --amber-bright: #f59e0b;
+  --amber-soft: rgba(251, 191, 36, 0.14);
+
+  --emerald: #34d399;
+  --emerald-bright: #10b981;
+  --emerald-soft: rgba(52, 211, 153, 0.14);
+
+  --coral: #fb7185;
+  --coral-bright: #f43f5e;
+  --coral-soft: rgba(251, 113, 133, 0.14);
+
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.14);
+
+  --viz-sky: #0f1f2e;
+  --viz-water: #38bdf8;
+  --viz-water-deep: #0369a1;
+  --viz-water-salt: #f59e0b;
+  --viz-soil: #4b4135;
+  --viz-rock: #334155;
+  --viz-rock-imp: #1e293b;
+  --viz-karst: #2b3a4d;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+button, input, select { font-family: inherit; font-size: inherit; }
+:focus-visible { outline: 2.5px solid var(--accent-bright); outline-offset: 2px; }
+
+/* Scroll Progress Bar */
+.scroll-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  background: transparent;
+  z-index: 120;
+  pointer-events: none;
+}
+.scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-bright), var(--emerald-bright), var(--amber-bright));
+  transition: width 80ms linear;
+}
+
+/* App Shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s var(--ease), background-color 0.25s var(--ease);
+}
+
+.sidebar-header {
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Progress Card inside Sidebar */
+.study-progress-card {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.85rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.study-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.study-progress-track {
+  height: 6px;
+  background: var(--bg-inset);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.study-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-bright), var(--emerald-bright));
+  border-radius: 999px;
+  transition: width 0.35s var(--ease);
+}
+
+/* Sidebar Search Button */
+.sidebar-search-btn {
+  margin: 0.85rem 1rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.sidebar-search-btn:hover {
+  border-color: var(--accent-bright);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+}
+
+/* Sidebar Nav */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.4rem 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.58rem 0.7rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: all 0.18s var(--ease);
+}
+
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(2, 132, 199, 0.22);
+  font-weight: 600;
+}
+
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.nav-item.active .nav-num {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.nav-item.done .nav-num {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.nav-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-check {
+  opacity: 0;
+  color: var(--emerald);
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+.nav-item.done .nav-check { opacity: 1; }
+
+.sidebar-footer {
+  padding: 0.8rem 1rem 0.7rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.sidebar-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-credit {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0.85;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon-btn.flex-1 { flex: 1; }
+
+/* Mobile Header */
+.mobile-topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  height: var(--topbar-h);
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1rem;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 90;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 24, 0.55);
+  backdrop-filter: blur(2px);
+  z-index: 95;
+}
+.sidebar-backdrop.open { display: block; }
+
+/* Main Content */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  padding: 2.25rem 2.5rem 5rem;
+}
+
+.content-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+}
+
+/* Hero Section */
+.hero-card {
+  position: relative;
+  padding: 2.5rem 2.75rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 92% 14%, rgba(2, 132, 199, 0.13), transparent 44%),
+    radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.09), transparent 42%),
+    var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pill-amber { background: var(--amber-soft); color: var(--amber); }
+.pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+.pill-coral { background: var(--coral-soft); color: var(--coral); }
+.pill-violet { background: var(--violet-soft); color: var(--violet); }
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+.hero-lead {
+  font-size: 1.08rem;
+  color: var(--ink-secondary);
+  max-width: 70ch;
+  margin: 0 0 1.75rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  transition: transform 0.2s var(--ease), border-color 0.2s;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-bright);
+}
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.kpi-val {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0.25rem 0;
+  color: var(--accent);
+}
+.kpi-desc {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* Sections */
+.study-section {
+  scroll-margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.section-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.15rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.section-standfirst {
+  font-size: 1.02rem;
+  color: var(--ink-secondary);
+  max-width: 72ch;
+  margin: -0.35rem 0 0;
+}
+
+.complete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  white-space: nowrap;
+}
+.complete-btn:hover {
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+.complete-btn.is-done {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+/* Cards & Grids */
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-top: 3.5px solid var(--accent-bright);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1.65rem;
+  box-shadow: var(--shadow-md);
+}
+
+.lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.lab-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+  line-height: 1.25;
+}
+
+.sub-title {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin: 0 0 0.65rem;
+  line-height: 1.28;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.split-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* Callout / Note Boxes */
+.callout {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border-left: 3.5px solid var(--accent);
+  font-size: 0.93rem;
+}
+.callout-amber { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout-emerald { border-left-color: var(--emerald); background: var(--emerald-soft); }
+.callout-coral { border-left-color: var(--coral); background: var(--coral-soft); }
+
+/* Controls: Buttons, Tabs, Selects, Sliders */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent-bright);
+  color: var(--accent);
+}
+.btn[aria-pressed="true"],
+.btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.field-val {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.field-select,
+.field-input {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-bright);
+  cursor: pointer;
+}
+
+/* Visualization Frames */
+.viz-frame {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.viz-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* SVG Animations */
+@keyframes flowDash {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes flowDashReverse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 32; }
+}
+@keyframes rainFall {
+  0% { transform: translateY(-14px); opacity: 0; }
+  20% { opacity: 0.9; }
+  90% { opacity: 0.9; }
+  100% { transform: translateY(58px); opacity: 0; }
+}
+@keyframes vaporRise {
+  0% { transform: translateY(10px); opacity: 0; }
+  30% { opacity: 0.75; }
+  100% { transform: translateY(-28px); opacity: 0; }
+}
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.anim-flow { stroke-dasharray: 8 8; animation: flowDash 1.1s linear infinite; }
+.anim-flow-slow { stroke-dasharray: 6 10; animation: flowDash 2.2s linear infinite; }
+.anim-flow-fast { stroke-dasharray: 10 6; animation: flowDash 0.55s linear infinite; }
+.anim-flow-rev { stroke-dasharray: 7 7; animation: flowDashReverse 1.3s linear infinite; }
+.anim-rain { animation: rainFall 1.1s linear infinite; }
+.anim-vapor { animation: vaporRise 2.4s ease-in-out infinite; }
+.anim-pulse { animation: pulseSoft 2s ease-in-out infinite; }
+
+/* Continuity Equation Tokens */
+.eq-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+}
+
+.eq-token {
+  padding: 0.42rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.16s var(--ease);
+}
+.eq-token:hover { border-color: var(--accent-bright); transform: translateY(-1px); }
+.eq-token[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.eq-op {
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 0 0.15rem;
+}
+
+/* Segmented Bar */
+.seg-bar {
+  display: flex;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+.seg-slice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: width 0.45s var(--ease);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.data-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 0.72rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--bg-subtle); }
+
+/* Metric Bars (Runoff Sim) */
+.metric-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 58px;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+}
+.metric-track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg-inset);
+  overflow: hidden;
+}
+.metric-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s var(--ease);
+}
+
+/* Step Buttons */
+.step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.step-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+.step-btn:hover { border-color: var(--accent-bright); }
+.step-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-bright);
+  color: var(--accent);
+}
+.step-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.78rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.step-btn[aria-pressed="true"] .step-num {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Flashcards (3D Flip) */
+.flashcard-stage {
+  perspective: 1100px;
+}
+.flashcard {
+  position: relative;
+  width: 100%;
+  min-height: 210px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--ease);
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+
+.fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+}
+.fc-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(145deg, var(--bg-elevated), var(--accent-soft));
+  border-color: var(--accent-bright);
+}
+
+/* Quiz */
+.quiz-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.16s var(--ease);
+}
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+.quiz-opt.correct {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: var(--ink);
+  font-weight: 600;
+}
+.quiz-opt.wrong {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+  color: var(--ink);
+}
+.quiz-feedback {
+  font-size: 0.87rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+}
+
+/* Search Modal */
+.search-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 13, 22, 0.62);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 1rem 1rem;
+}
+.search-modal.open { display: flex; }
+
+.search-box {
+  width: 100%;
+  max-width: 600px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.search-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  outline: none;
+}
+.search-results {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+.search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.search-hit:hover { background: var(--accent-soft); }
+.search-hit-title { font-weight: 600; font-size: 0.92rem; }
+.search-hit-sub { font-size: 0.8rem; color: var(--ink-muted); }
+
+/* Accordion Details */
+details.accordion {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.2rem;
+}
+details.accordion summary {
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+details.accordion summary::-webkit-details-marker { display: none; }
+details.accordion[open] summary { margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-subtle); }
+
+/* Footer */
+.site-footer {
+  border-top: 2px solid var(--border-strong);
+  padding-top: 1.5rem;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-wide { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .mobile-topbar { display: flex; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 1.5rem 1.1rem 4rem; }
+  .hero-card { padding: 1.65rem 1.35rem; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .step-grid { grid-template-columns: 1fr; }
+  .metric-row { grid-template-columns: 120px 1fr 48px; }
+}
+
+/* Print / PDF Mode */
+@media print {
+  .sidebar, .mobile-topbar, .scroll-progress-wrap, .complete-btn, .search-modal, .btn-row { display: none !important; }
+  .main-content { margin-left: 0 !important; padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card, .lab-card, .hero-card { box-shadow: none !important; break-inside: avoid; border-color: #ccc !important; }
+}
+  
+
+/* --- ERİŞİLEBİLİRLİK: SKIP LINK, YÜKSEK KONTRAST, YAZI BOYUTU --- */
+html { font-size: calc(16px * var(--font-scale, 1)); }
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 300;
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: top 0.2s var(--ease);
+}
+.skip-link:focus { top: 1rem; }
+
+[data-contrast="high"] {
+  --bg: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-inset: #e2e8f0;
+  --sidebar-bg: #ffffff;
+  --ink: #000000;
+  --ink-secondary: #111827;
+  --ink-muted: #1f2937;
+  --border: #000000;
+  --border-subtle: #334155;
+  --accent: #004d40;
+  --accent-bright: #00695c;
+  --accent-soft: #e0f2f1;
+}
+[data-theme="dark"][data-contrast="high"] {
+  --bg: #000000;
+  --bg-elevated: #0a0a0a;
+  --bg-subtle: #141414;
+  --bg-inset: #1f1f1f;
+  --sidebar-bg: #050505;
+  --ink: #ffffff;
+  --ink-secondary: #f1f5f9;
+  --ink-muted: #e2e8f0;
+  --border: #ffffff;
+  --border-subtle: #94a3b8;
+  --accent: #5eead4;
+  --accent-bright: #2dd4bf;
+  --accent-soft: rgba(94, 234, 212, 0.22);
+}
+
+.a11y-row {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.a11y-row .icon-btn {
+  padding: 0.38rem 0.55rem;
+  font-size: 0.78rem;
+  justify-content: center;
+}
+.a11y-row .icon-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+
+
+.fc-term {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.38;
+  margin: 0.85rem 0;
+  color: var(--ink);
+}
+.fc-def {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-top: 0.65rem;
+}
+.fc-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+.fc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+#quiz-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Cartography Lab Helpers */
+.svg-stage {
+  width: 100%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  overflow: hidden;
+}
+.svg-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.metric-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+}
+.metric-box .m-lbl {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+.metric-box .m-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 0.2rem;
+}
+.metric-box .m-sub {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  margin-top: 0.15rem;
+}
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+.ctrl-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.9rem;
+}
+.ctrl-box label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+.ctrl-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.ctrl-box input[type="number"],
+.ctrl-box select {
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+.timeline-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+.tl-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+.tl-year {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.tl-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin: 0.2rem 0 0.3rem;
+}
+.tl-desc {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+.mini-svg-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mini-svg-preview {
+  height: 84px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.layer-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Doğrudan içeriğe geç</a>
+
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Mobil Üst Çubuk -->
+  <header class="mobile-topbar">
+    <button type="button" class="icon-btn" onclick="toggleSidebar()" aria-label="Menüyü aç">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      <span>Menü</span>
+    </button>
+    <strong style="font-family:var(--font-display);font-size:1.02rem;">Kartoğrafya Atlası</strong>
+    <div style="display:flex;gap:0.4rem;">
+      <button type="button" class="icon-btn" onclick="openSearch()" aria-label="Hızlı arama">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Temayı değiştir">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- Yan Gezinme Çubuğu -->
+    <aside class="sidebar" id="sidebar" aria-label="Ders bölümleri">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">Kartoğrafya Stüdyosu</div>
+            <div class="brand-sub">İÜ Coğrafya · İnteraktif Atlas</div>
+          </div>
+        </div>
+
+        <div class="study-progress-card">
+          <div class="study-progress-top">
+            <span>Çalışma İlerlemesi</span>
+            <span id="study-progress-text" style="font-family:var(--font-mono);color:var(--accent);">0 / 8 (%0)</span>
+          </div>
+          <div class="study-progress-track">
+            <div class="study-progress-fill" id="study-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="sidebar-search-btn" onclick="openSearch()">
+        <span style="display:inline-flex;align-items:center;gap:0.45rem;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Kavram, projeksiyon, izohips ara...
+        </span>
+        <span class="kbd-hint">Ctrl K</span>
+      </button>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" href="#bolum-1" data-sec="bolum-1" onclick="toggleSidebar(false)">
+          <span class="nav-num">01</span>
+          <span class="nav-label">Temeller &amp; Tarihçe</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-2" data-sec="bolum-2" onclick="toggleSidebar(false)">
+          <span class="nav-num">02</span>
+          <span class="nav-label">Jeodezi, Datum &amp; Projeksiyon</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-3" data-sec="bolum-3" onclick="toggleSidebar(false)">
+          <span class="nav-num">03</span>
+          <span class="nav-label">Ölçek, Koordinat &amp; Pafta</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-4" data-sec="bolum-4" onclick="toggleSidebar(false)">
+          <span class="nav-num">04</span>
+          <span class="nav-label">Veri, GNSS &amp; Uzaktan Algılama</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-5" data-sec="bolum-5" onclick="toggleSidebar(false)">
+          <span class="nav-num">05</span>
+          <span class="nav-label">Dağılış &amp; Röliyef Yöntemleri</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-6" data-sec="bolum-6" onclick="toggleSidebar(false)">
+          <span class="nav-num">06</span>
+          <span class="nav-label">Topoğrafya, Kuzeyler &amp; İzohips</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-7" data-sec="bolum-7" onclick="toggleSidebar(false)">
+          <span class="nav-num">07</span>
+          <span class="nav-label">Eğim, Profil &amp; CBS Analizleri</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+        <a class="nav-item" href="#bolum-8" data-sec="bolum-8" onclick="toggleSidebar(false)">
+          <span class="nav-num">08</span>
+          <span class="nav-label">Kavram Kartları &amp; Sınav</span>
+          <span class="nav-check" aria-hidden="true">✓</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="a11y-row" role="group" aria-label="Erişilebilirlik ayarları">
+          <button type="button" class="icon-btn" onclick="adjustFontSize(-0.1)" aria-label="Yazı boyutunu küçült">A−</button>
+          <button type="button" class="icon-btn" onclick="adjustFontSize(0.1)" aria-label="Yazı boyutunu büyült">A+</button>
+          <button type="button" class="icon-btn flex-1" id="contrast-toggle-btn" aria-pressed="false" onclick="toggleHighContrast()">Yüksek Kontrast</button>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button type="button" class="icon-btn flex-1" onclick="toggleTheme()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+            <span id="theme-toggle-label">Koyu Tema</span>
+          </button>
+          <button type="button" class="icon-btn" onclick="window.print()" title="Yazdır / PDF olarak kaydet" aria-label="Yazdır">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          </button>
+        </div>
+        <div class="sidebar-credit">
+          <span>Enes Erkan</span>
+          <span>© 2026</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Ana İçerik -->
+    <main class="main-content" id="main-content">
+      <div class="content-container">
+
+        <!-- HERO -->
+        <section class="hero-card" aria-label="Giriş özeti">
+          <div class="hero-eyebrow">
+            <span class="pill">Kartoğrafya Ders Atlası</span>
+            <span class="pill pill-emerald">İnteraktif Çalışma Stüdyosu</span>
+            <span class="pill pill-amber">Fiziki Coğrafya · Kartoğrafya</span>
+          </div>
+          <h1 class="hero-title">Düzlemden Üç Boyuta: Kartoğrafya, Jeodezi ve Topoğrafya Haritaları</h1>
+          <p class="hero-lead">
+            Harita biliminin tarihsel evriminden TUREF/ITRF96 jeodezik altyapısına, UTM koordinatlarından uzaktan algılama ve NDVI analizine, izohips yerşekillerinden kesin eğim ve CBS çakıştırma modellerine kadar kartoğrafyanın temel prensiplerini bir araya getiren etkileşimli çalışma ortamı.
+          </p>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Ulusal 1:25.000 Takımı</div>
+              <div class="kpi-val">5.547 Pafta</div>
+              <div class="kpi-desc">Harita Genel Müdürlüğü (HGM) tarafından üretilen Türkiye kara sınırları standart topoğrafya pafta sayısı.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Resmî Ulusal Datum</div>
+              <div class="kpi-val">TUREF</div>
+              <div class="kpi-desc">ITRF96 (2005.0 epoğu) ve GRS80 elipsoidi tabanlı jeosantrik referans çerçevesi; TUSAGA-Aktif ile işletilir.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">İnteraktif Laboratuvar</div>
+              <div class="kpi-val">12 Lab</div>
+              <div class="kpi-desc">Eratosthenes, Projeksiyon, Ölçek, UTM, NDVI, Dağılış, Röliyef, Üç Kuzey, İzohips, Eğim, Profil ve CBS simülatörleri.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pekiştirme &amp; Sınav</div>
+              <div class="kpi-val">18 + 14</div>
+              <div class="kpi-desc">18 adet 3B çevrilebilir kavram kartı, kategori filtreli 14 açıklamalı sınav sorusu ve Ctrl+K kavram arama.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 1: TEMELLER & TARİHÇE
+             =============================================================== -->
+        <section id="bolum-1" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 01</span>
+                <span class="pill pill-emerald">Kavramsal Çerçeve &amp; Tarihçe</span>
+              </div>
+              <h2 class="section-title">Kartoğrafyanın Temelleri, Harita Elemanları ve Tarihçesi</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-1" onclick="toggleSectionDone('bolum-1')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Kartoğrafya (Antik Yunanca <em>khártēs</em> "kâğıt/harita" ve <em>gráphein</em> "çizmek/yazmak"); yeryüzüne veya diğer gök cisimlerine (ör. Mars <em>Tempe Terra</em> jeoloji haritası) ait mekânsal bilginin toplanması, modellenmesi, görselleştirilmesi ve kullanıcıya aktarılması bilimi, tekniği ve sanatıdır.
+          </p>
+
+          <div class="grid-3" id="core-terms-grid"></div>
+
+          <div class="card" style="padding:1.25rem;margin-top:1.2rem;">
+            <h3 style="margin:0 0 0.7rem;font-family:var(--font-display);font-size:1.15rem;">9 Temel Harita Elemanı &amp; 3 Dönüşüm Aşaması</h3>
+            <div class="grid-2">
+              <div>
+                <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0;">Bir haritanın bilimsel olarak okunabilmesi için <strong>9 temel eleman</strong> eksiksiz kurgulanır: (1) Başlık, (2) Ölçek (kesir/çizgi), (3) Yön oku, (4) Lejant (işaretler), (5) Koordinat ağı (graticule/grid), (6) Harita çerçevesi, (7) Kaynak/tarih/projeksiyon-datum bilgisi, (8) Yer bulduru (lokasyon) haritası ve (9) Ana harita gövdesi.</p>
+              </div>
+              <div>
+                <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0;">Kartoğrafik iletişim <strong>üç dönüşüm aşamasından</strong> geçer: <em>Gerçek Dünya → Veri Toplama/Soyutlama → Harita Tasarımı → Kullanıcı Yorumu</em>. Bu süreç "iki aktörlü ve iki safhalı bir drama" olarak tanımlanır; iyi bir kartoğraf <strong>coğrafi alan bilgisi</strong>, <strong>matematiksel-teknik hâkimiyet</strong> ve <strong>grafik tasarım yetkinliğini</strong> birlikte taşır.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 1 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 01 · Tarihçe &amp; Eratosthenes</span>
+                <h3 class="lab-title">Kartoğrafya Tarihçesi Zaman Tüneli ve Eratosthenes Dünya Çevresi Hesabı</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="hist-btn-all" aria-pressed="true" onclick="filterHistory('all')">Tümü</button>
+                <button type="button" class="btn" id="hist-btn-pre" aria-pressed="false" onclick="filterHistory('pre')">Prehistorik &amp; Antik</button>
+                <button type="button" class="btn" id="hist-btn-mid" aria-pressed="false" onclick="filterHistory('mid')">Orta &amp; Yeni Çağ</button>
+                <button type="button" class="btn" id="hist-btn-mod" aria-pressed="false" onclick="filterHistory('mod')">Modern &amp; CBS</button>
+              </div>
+            </div>
+            <div class="timeline-list" id="history-timeline"></div>
+
+            <div style="margin-top:1.35rem;padding-top:1.1rem;border-top:1px solid var(--border);">
+              <h4 style="margin:0 0 0.55rem;font-size:0.98rem;">Eratosthenes (İskenderiye, ~MÖ 240) Dünya Çevresi Simülatörü</h4>
+              <div class="control-grid">
+                <div class="ctrl-box">
+                  <label for="era-stadia"><span>1 Stadyum Uzunluğu</span><span id="era-stadia-val">157,5 m</span></label>
+                  <select id="era-stadia" onchange="updateEratosthenes()">
+                    <option value="157.5">Mısır / İskenderiye Stadyumu (~157,5 m)</option>
+                    <option value="185">Yunan / Olimpiyat Stadyumu (~185,0 m)</option>
+                    <option value="177.6">Attika Stadyumu (~177,6 m)</option>
+                  </select>
+                </div>
+                <div class="ctrl-box">
+                  <label for="era-angle"><span>İskenderiye Gölge Açısı (21 Haziran)</span><span id="era-angle-val">7,2° (1/50 çember)</span></label>
+                  <input type="range" id="era-angle" min="6.5" max="8.0" step="0.1" value="7.2" oninput="updateEratosthenes()" />
+                </div>
+              </div>
+              <div class="metric-strip" id="era-output" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="callout callout-amber">
+            <strong>Plan ile Kroki Ayrımı:</strong> Planlar <code>≥ 1:20.000</code> (özellikle 1:500–1:5.000) çok büyük ölçekli ve ölçülebilir teknik çizimler olduğundan <strong>haritadır</strong>. Krokiler ise ölçeksiz, kabataslak yer tarifleri olduğundan <strong>harita değildir</strong>.
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 2: JEODEZİ, DATUM & PROJEKSİYONLAR
+             =============================================================== -->
+        <section id="bolum-2" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 02</span>
+                <span class="pill pill-emerald">Dünya'nın Şekli &amp; Projeksiyon</span>
+              </div>
+              <h2 class="section-title">Dünya'nın Şekli, Jeodezik Datumlar ve Harita Projeksiyonları</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-2" onclick="toggleSectionDone('bolum-2')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Dünya kusursuz bir küre değildir; kutuplardan basık, ekvatordan şişkin ve yerçekimi anomalileriyle şekillenen fiziksel bir <strong>geoit</strong> yüzeyine sahiptir. Haritacılık bu yüzeyi matematiksel <strong>referans elipsoitleri</strong> ve <strong>jeodezik datumlar</strong> üzerinden düzleme aktarır.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Referans Çerçevesi / Datum</th>
+                  <th>Elipsoit</th>
+                  <th>Tür &amp; Epok</th>
+                  <th>Türkiye Kullanımı ve Fark Notu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>TUREF (ITRF96)</strong></td>
+                  <td>GRS80 (<code>a = 6.378.137 m</code>)</td>
+                  <td>Jeosantrik · 2005.0 epoğu</td>
+                  <td>2005'ten beri <strong>Türkiye'nin resmî ulusal datumu</strong>; TUSAGA-Aktif (CORS-TR) GNSS ağıyla işletilir.</td>
+                </tr>
+                <tr>
+                  <td><strong>WGS84</strong></td>
+                  <td>WGS84 (<code>f ≈ 1/298,257</code>)</td>
+                  <td>Küresel Jeosantrik</td>
+                  <td>Küresel GPS/GNSS standardı; genel analizlerde TUREF ile santimetre–desimetre mertebesinde uyumludur.</td>
+                </tr>
+                <tr>
+                  <td><strong>ED50</strong></td>
+                  <td>Hayford 1924 (International)</td>
+                  <td>Yerel (Potsdam başlangıçlı)</td>
+                  <td>Arşiv topoğrafya ve eski kadastro paftalarında yer alır. TUREF/WGS84 ile Türkiye'de <strong>~103–122 m</strong> yatay kayma gösterir.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Lab 2 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 02 · Projeksiyon &amp; Tissot</span>
+                <h3 class="lab-title">Harita Projeksiyonları ve Bozulma (Tissot İndikatrisi) Karşılaştırıcısı</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="proj-btn-conformal" aria-pressed="true" onclick="setProjectionDemo('conformal')">Konformal (Mercator / UTM)</button>
+                <button type="button" class="btn" id="proj-btn-equalarea" aria-pressed="false" onclick="setProjectionDemo('equalarea')">Eşit Alan (Mollweide / Albers)</button>
+                <button type="button" class="btn" id="proj-btn-equidist" aria-pressed="false" onclick="setProjectionDemo('equidist')">Eşit Uzaklık (Azimutal)</button>
+                <button type="button" class="btn" id="proj-btn-compromise" aria-pressed="false" onclick="setProjectionDemo('compromise')">Uzlaşmacı (Robinson)</button>
+              </div>
+            </div>
+            <div class="svg-stage" id="proj-svg-wrap"></div>
+            <div class="metric-strip" id="proj-info" aria-live="polite"></div>
+          </div>
+
+          <div class="callout callout-amber">
+            <strong>Tektonik Kayma ve Epok Notu:</strong> Anadolu Plakası yılda ortalama <strong>~2,5 cm</strong> batıya (Ege kıyılarında 3,5–4 cm GB'ye) hareket ettiğinden, yüksek hassasiyetli güncel GNSS ölçümleri (ör. 2026 epoğu) resmî ağa bağlanırken <code>TUREF 2005.0</code> referans epoğuna dönüştürülür.
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 3: ÖLÇEK, KOORDİNAT & PAFTA
+             =============================================================== -->
+        <section id="bolum-3" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 03</span>
+                <span class="pill pill-emerald">Kartometri &amp; Referans Sistemleri</span>
+              </div>
+              <h2 class="section-title">Ölçek Hesaplamaları, Koordinat Sistemleri ve Ulusal Pafta Bölümlemesi</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-3" onclick="toggleSectionDone('bolum-3')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Harita üzerindeki küçültme oranı <strong>ölçek</strong> ile ifade edilir. Uzunluklar ölçek paydası <code>M</code> ile doğrusal, alanlar ise <code>M²</code> ile karesel olarak büyür. Fotokopi veya ekran yakınlaştırmalarında kesir ölçek geçersizleşirken <strong>çizgi ölçek</strong> doğruluğunu korur.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ölçek Sınıfı</th>
+                  <th>Uluslararası Topoğrafik Sınıflama</th>
+                  <th>Türkiye Klasik Coğrafya Sınıflaması</th>
+                  <th>Tipik Kullanım Alanı</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Plan</strong></td>
+                  <td><code>≥ 1:10.000</code></td>
+                  <td><code>≥ 1:20.000</code> (özellikle 1:500–1:5.000)</td>
+                  <td>İmar, kadastro, mühendislik projeleri</td>
+                </tr>
+                <tr>
+                  <td><strong>Büyük Ölçek</strong></td>
+                  <td><code>≥ 1:25.000</code></td>
+                  <td><code>1:20.000 – 1:200.000</code></td>
+                  <td>1:25.000 ulusal topoğrafya, saha çalışmaları</td>
+                </tr>
+                <tr>
+                  <td><strong>Orta Ölçek</strong></td>
+                  <td><code>1:25.000 – 1:250.000</code></td>
+                  <td><code>1:200.000 – 1:500.000</code></td>
+                  <td>Bölgesel jeoloji, karayolu ve il haritaları</td>
+                </tr>
+                <tr>
+                  <td><strong>Küçük Ölçek</strong></td>
+                  <td><code>&lt; 1:250.000</code></td>
+                  <td><code>&lt; 1:500.000</code></td>
+                  <td>Ülke, kıta ve dünya atlasları</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Lab 3 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 03 · Canlı Hesaplayıcı</span>
+                <h3 class="lab-title">Ölçek, Uzunluk, Alan (M²) Hesaplayıcı ve Dinamik Çizgi Ölçek</h3>
+              </div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-box">
+                <label for="scale-denom"><span>Ölçek Paydası (1 : M)</span><span id="scale-denom-lbl">1:25.000</span></label>
+                <select id="scale-denom" onchange="updateScaleLab()">
+                  <option value="5000">1:5.000 (Plan)</option>
+                  <option value="25000" selected>1:25.000 (Standart Topoğrafya)</option>
+                  <option value="50000">1:50.000 (Topoğrafya)</option>
+                  <option value="100000">1:100.000 (Orta Ölçek)</option>
+                  <option value="250000">1:250.000 (Bölgesel)</option>
+                  <option value="500000">1:500.000 (Küçük Ölçek)</option>
+                </select>
+              </div>
+              <div class="ctrl-box">
+                <label for="map-len"><span>Harita Uzunluğu (cm)</span><span id="map-len-val">4,0 cm</span></label>
+                <input type="range" id="map-len" min="0.5" max="20" step="0.5" value="4" oninput="updateScaleLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="map-area"><span>Harita Alanı (cm²)</span><span id="map-area-val">6,0 cm²</span></label>
+                <input type="range" id="map-area" min="1" max="50" step="1" value="6" oninput="updateScaleLab()" />
+              </div>
+            </div>
+            <div class="svg-stage" id="scale-bar-svg"></div>
+            <div class="metric-strip" id="scale-output" aria-live="polite"></div>
+          </div>
+
+          <!-- Lab 4 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 04 · Koordinat &amp; UTM Türkiye</span>
+                <h3 class="lab-title">DMS ↔ Ondalık Derece Dönüştürücü ve Türkiye UTM Dilimleri (35–38)</h3>
+              </div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-box">
+                <label for="dms-d"><span>Derece (D°)</span></label>
+                <input type="number" id="dms-d" value="41" min="0" max="180" oninput="updateCoordLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="dms-m"><span>Dakika (M')</span></label>
+                <input type="number" id="dms-m" value="0" min="0" max="59" oninput="updateCoordLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="dms-s"><span>Saniye (S")</span></label>
+                <input type="number" id="dms-s" value="36" min="0" max="59.9" step="0.1" oninput="updateCoordLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="utm-lon"><span>Türkiye Boylamı (°D) → UTM Dilimi</span><span id="utm-lon-val">29,0° D</span></label>
+                <input type="range" id="utm-lon" min="26" max="45" step="0.5" value="29" oninput="updateCoordLab()" />
+              </div>
+            </div>
+            <div class="svg-stage" id="utm-turkey-svg"></div>
+            <div class="metric-strip" id="coord-output" aria-live="polite"></div>
+            <div class="callout callout-emerald" style="margin-top:0.9rem;">
+              <strong>Ulusal Pafta Hiyerarşisi (Yozgat J33 Örneği):</strong> Bir <code>1:250.000</code> pafta (1°×1,5°) → 6 adet <code>1:100.000</code> (30'×30', ör. <code>J33</code>) → 4 adet <code>1:50.000</code> (<code>a, b, c, d</code>) → 4 adet <code>1:25.000</code> (<code>1, 2, 3, 4</code>, ör. <code>J33-b4</code>) paftaya bölünür. Türkiye kara sınırlarını kapsayan gerçek 1:25.000 takım haritası <strong>5.547 paftadır</strong> (36°–44°K / 24°–48°D tam dikdörtgen ızgarasında teorik sayı 7.488'dir).
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 4: VERİ KAYNAKLARI, GNSS & UZAKTAN ALGILAMA
+             =============================================================== -->
+        <section id="bolum-4" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 04</span>
+                <span class="pill pill-emerald">Veri Toplama &amp; Görüntü İşleme</span>
+              </div>
+              <h2 class="section-title">Haritalamada Veri Kaynakları, GNSS, Uzaktan Algılama ve Görüntü İşleme</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-4" onclick="toggleSectionDone('bolum-4')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Modern harita üretimi dört ana veri kaynağından beslenir: <strong>saha ölçümleri</strong> (Total Station, GNSS), <strong>uzaktan algılama</strong> (uydular, hava fotoğrafları, İHA), <strong>sayımlar ve mekânsal örnekleme</strong> (TÜİK, MGM, Tarım ve Orman Bakanlığı'na bağlı DSİ AGİ/GGİ/KGİ istasyonları) ile <strong>harita sayısallaştırma</strong> (300–600 dpi tarama → Nokta, Çizgi, Poligon).
+          </p>
+
+          <div class="grid-3">
+            <div class="card" style="padding:1.05rem;">
+              <span class="pill">Saha &amp; Konumlama</span>
+              <h3 style="margin:0.45rem 0 0.3rem;font-size:1rem;">GNSS &amp; Total Station</h3>
+              <p style="font-size:0.85rem;color:var(--ink-secondary);margin:0;">Küresel uydu seyrüsefer sistemleri (<strong>GPS</strong> [1973 kuruluş, 1978 ilk uydu, 1995 FOC], <strong>GLONASS</strong>, <strong>Galileo</strong>, <strong>BeiDou</strong>) en az 4 uydudan 3B konum belirler. Uzay, Yer Kontrol ve Kullanıcı bileşenlerinden oluşur. El tipi alıcılar 3–20 m, diferansiyel/RTK profesyonel GNSS alıcıları cm–mm doğruluk sağlar.</p>
+            </div>
+            <div class="card" style="padding:1.05rem;">
+              <span class="pill pill-emerald">Güncel Uydu Platformları</span>
+              <h3 style="margin:0.45rem 0 0.3rem;font-size:1rem;">Çözünürlük Spektrumu</h3>
+              <p style="font-size:0.85rem;color:var(--ink-secondary);margin:0;">Meteosat (~3 km) ve NOAA/MODIS (~250 m–1 km) meteoroloji; <strong>Landsat 8/9</strong> (30 m / 15 m pan) ve <strong>Sentinel-2</strong> (10 m) arazi örtüsü; <strong>İMECE</strong> (~0,99 m), <strong>Göktürk-1</strong> (~0,5 m) ve ticari çok yüksek çözünürlüklü sistemler (~30 cm) detay haritalama sunar.</p>
+            </div>
+            <div class="card" style="padding:1.05rem;">
+              <span class="pill pill-amber">Sayısallaştırma &amp; Örnekleme</span>
+              <h3 style="margin:0.45rem 0 0.3rem;font-size:1rem;">Vektörleştirme Standartları</h3>
+              <p style="font-size:0.85rem;color:var(--ink-secondary);margin:0;">Kâğıt haritalar ekran sayısallaştırması için <strong>400 dpi</strong> (yarı otomatik vektörizasyonda 300–600 dpi, çizgi başına en az 3 piksel) taranır. Objeler <strong>Nokta (0B)</strong>, <strong>Çizgi (1B)</strong> ve <strong>Alan (2B)</strong> katmanlarına ayrılır.</p>
+            </div>
+          </div>
+
+          <!-- Lab 5 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 05 · Spektrum &amp; NDVI</span>
+                <h3 class="lab-title">Elektromanyetik Spektrum (Optik 0,3–14 µm) ve Canlı NDVI Hesaplayıcı</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="band-btn-rgb" aria-pressed="true" onclick="setBandMode('rgb')">Normal Renk (R-G-B)</button>
+                <button type="button" class="btn" id="band-btn-fc" aria-pressed="false" onclick="setBandMode('fc')">Yalancı Renk (NIR-R-G)</button>
+              </div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-box">
+                <label for="ndvi-nir"><span>Yakın Kızılötesi (NIR · 0,76–0,90 µm)</span><span id="ndvi-nir-val">0,72</span></label>
+                <input type="range" id="ndvi-nir" min="0.02" max="0.95" step="0.01" value="0.72" oninput="updateNdviLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="ndvi-red"><span>Kırmızı Bant (Red · 0,63–0,69 µm)</span><span id="ndvi-red-val">0,12</span></label>
+                <input type="range" id="ndvi-red" min="0.02" max="0.95" step="0.01" value="0.12" oninput="updateNdviLab()" />
+              </div>
+            </div>
+            <div class="svg-stage" id="ndvi-svg-wrap"></div>
+            <div class="metric-strip" id="ndvi-output" aria-live="polite"></div>
+          </div>
+
+          <!-- Lab 6 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 06 · Görüntü İşleme &amp; Stereo</span>
+                <h3 class="lab-title">Dijital Görüntü İşleme (4 Aşama) ve Stereoskopik Paralaks Laboratuvarı</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="imgp-btn-0" aria-pressed="true" onclick="setImgProcStep(0)">1. Düzeltme</button>
+                <button type="button" class="btn" id="imgp-btn-1" aria-pressed="false" onclick="setImgProcStep(1)">2. İyileştirme</button>
+                <button type="button" class="btn" id="imgp-btn-2" aria-pressed="false" onclick="setImgProcStep(2)">3. Yorumlama (7 Eleman)</button>
+                <button type="button" class="btn" id="imgp-btn-3" aria-pressed="false" onclick="setImgProcStep(3)">4. Sınıflama &amp; Stereo</button>
+              </div>
+            </div>
+            <div id="imgp-panel" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 5: HARİTALAMA YÖNTEMLERİ (DAĞILIŞ & RÖLİYEF)
+             =============================================================== -->
+        <section id="bolum-5" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 05</span>
+                <span class="pill pill-emerald">Tematik &amp; Röliyef Kartoğrafyası</span>
+              </div>
+              <h2 class="section-title">Haritalama Yöntemleri: 9 Dağılış Haritası ve 5 Röliyef Gösterim Metodu</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-5" onclick="toggleSectionDone('bolum-5')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Analizi tamamlanan mekânsal veriler, iletilmek istenen mesaja göre nitel veya nicel dağılış haritalarına dönüştürülür. Yerşekillerinin düzlemde üç boyutlu algılanması ise beş klasik ve modern röliyef yöntemiyle sağlanır.
+          </p>
+
+          <!-- Lab 7 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 07 · Dağılış Haritaları Kataloğu</span>
+                <h3 class="lab-title">9 Tematik Dağılış Haritası Yöntemi</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="distm-btn-all" aria-pressed="true" onclick="filterDistMaps('all')">Tümü (9)</button>
+                <button type="button" class="btn" id="distm-btn-nitel" aria-pressed="false" onclick="filterDistMaps('nitel')">Nitel (3)</button>
+                <button type="button" class="btn" id="distm-btn-nicel" aria-pressed="false" onclick="filterDistMaps('nicel')">Nicel / Oransal (6)</button>
+              </div>
+            </div>
+            <div class="grid-3" id="dist-maps-grid" aria-live="polite"></div>
+          </div>
+
+          <!-- Lab 8 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 08 · Röliyef Karşılaştırıcısı</span>
+                <h3 class="lab-title">5 Röliyef Gösterim Yönteminin Aynı Tepe Üzerinde Karşılaştırması</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="rel-btn-izohips" aria-pressed="true" onclick="setReliefMethod('izohips')">İzohips</button>
+                <button type="button" class="btn" id="rel-btn-tarama" aria-pressed="false" onclick="setReliefMethod('tarama')">Lehmann Tarama</button>
+                <button type="button" class="btn" id="rel-btn-golge" aria-pressed="false" onclick="setReliefMethod('golge')">Gölgelendirme (KB 45°)</button>
+                <button type="button" class="btn" id="rel-btn-renk" aria-pressed="false" onclick="setReliefMethod('renk')">Hipsometrik Renk</button>
+                <button type="button" class="btn" id="rel-btn-kabartma" aria-pressed="false" onclick="setReliefMethod('kabartma')">Kabartma (3B)</button>
+              </div>
+            </div>
+            <div class="svg-stage" id="relief-svg-wrap"></div>
+            <div class="callout" id="relief-desc" style="margin-top:0.85rem;" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 6: TOPOĞRAFYA HARİTALARI, ÜÇ KUZEY & İZOHİPSLER
+             =============================================================== -->
+        <section id="bolum-6" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 06</span>
+                <span class="pill pill-emerald">Yönlenme &amp; Yerşekli Okuma</span>
+              </div>
+              <h2 class="section-title">Topoğrafya Haritaları, Üç Kuzey ve İzohips Yerşekilleri</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-6" onclick="toggleSectionDone('bolum-6')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Topoğrafya (Antik Yunanca <em>tópos</em> "yer" + <em>gráphein</em> "yazmak/çizmek") haritaları; arazi kabartısını, hidrografyayı ve beşerî yapıları yüksek hassasiyetle gösterir. Türkiye standart HGM <code>1:25.000</code> paftaları <code>42 × 55 cm</code> boyutunda, <code>1 km²</code> gridli ve <strong>10 m</strong> izohips aralıklıdır (<code>1:50.000 → 20 m</code>, <code>1:100.000 → 50 m</code>, <code>1:250.000 → 100 m</code>).
+          </p>
+
+          <!-- Lab 9 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 09 · Üç Kuzey &amp; WMM2025</span>
+                <h3 class="lab-title">Coğrafi, Grid ve Manyetik Kuzey — Güncel Sapma Açısı Pusula Simülatörü</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="setDeclinationPreset(6.09, 0.8, 'İstanbul (WMM2025)')">İstanbul (+6,09° D)</button>
+                <button type="button" class="btn" onclick="setDeclinationPreset(6.18, -0.4, 'Ankara (WMM2025)')">Ankara (+6,18° D)</button>
+                <button type="button" class="btn" onclick="setDeclinationPreset(-4.5, 1.2, 'Batı Sapmalı Senaryo')">Batı Sapma (−4,5° B)</button>
+              </div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-box">
+                <label for="dec-mag"><span>Manyetik Sapma (Coğrafi–Manyetik)</span><span id="dec-mag-val">+6,09° D</span></label>
+                <input type="range" id="dec-mag" min="-15" max="15" step="0.1" value="6.09" oninput="updateNorthLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="dec-grid"><span>Grid Yaklaşma Açısı (Coğrafi–Grid)</span><span id="dec-grid-val">+0,8°</span></label>
+                <input type="range" id="dec-grid" min="-3" max="3" step="0.1" value="0.8" oninput="updateNorthLab()" />
+              </div>
+              <div class="ctrl-box">
+                <label for="dec-az"><span>Hedef Coğrafi Semt Açısı</span><span id="dec-az-val">65°</span></label>
+                <input type="range" id="dec-az" min="0" max="359" step="1" value="65" oninput="updateNorthLab()" />
+              </div>
+            </div>
+            <div class="svg-stage" id="north-svg-wrap"></div>
+            <div class="metric-strip" id="north-output" aria-live="polite"></div>
+          </div>
+
+          <!-- Lab 10 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 10 · 2B İzohips ↔ 3B Kesit</span>
+                <h3 class="lab-title">İzohips Yerşekilleri ve Arazi Okuma Laboratuvarı</h3>
+              </div>
+              <div class="btn-row" id="landform-btns"></div>
+            </div>
+            <div class="svg-stage" id="landform-svg-wrap"></div>
+            <div class="callout callout-emerald" id="landform-desc" style="margin-top:0.85rem;" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 7: KARTOMETRİ, PROFİL & CBS ANALİZLERİ
+             =============================================================== -->
+        <section id="bolum-7" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 07</span>
+                <span class="pill pill-emerald">Hesaplama, Profil &amp; CBS</span>
+              </div>
+              <h2 class="section-title">Nokta Yükseltisi, Eğim Hesapları, Profil Çıkarma ve CBS Analizleri</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-7" onclick="toggleSectionDone('bolum-7')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Topoğrafya haritalarından iki izohips arasındaki herhangi bir noktanın yükseltisi doğrusal enterpolasyonla bulunur. Yamaç eğimi yüzde (<code>%</code>), binde (<code>‰</code>) ve kesin trigonometrik derece (<code>θ = arctan(h/L)</code>) cinsinden hesaplanır; akarsu havzaları su bölümü çizgisiyle sınırlandırılır (ör. Taban Dere Havzası: Hisar Tepe 454,6 m – Gürle Tepe 1.282 m).
+          </p>
+
+          <!-- Lab 11 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 11 · Enterpolasyon &amp; Kesin Eğim</span>
+                <h3 class="lab-title">Nokta Yükseltisi Enterpolasyonu ve Kesin Trigonometrik Eğim Hesaplayıcı</h3>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card" style="padding:1rem;">
+                <h4 style="margin:0 0 0.6rem;font-size:0.96rem;">1. Nokta Yükseltisi: <code>x = b − ((b − a) · bu / eau)</code></h4>
+                <div class="control-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="ctrl-box">
+                    <label for="int-a"><span>Alt İzohips a (m)</span></label>
+                    <input type="number" id="int-a" value="240" oninput="updateSlopeInterpLab()" />
+                  </div>
+                  <div class="ctrl-box">
+                    <label for="int-b"><span>Üst İzohips b (m)</span></label>
+                    <input type="number" id="int-b" value="250" oninput="updateSlopeInterpLab()" />
+                  </div>
+                  <div class="ctrl-box">
+                    <label for="int-eau"><span>İki Eğri Arası eau (mm)</span></label>
+                    <input type="number" id="int-eau" value="20" min="1" oninput="updateSlopeInterpLab()" />
+                  </div>
+                  <div class="ctrl-box">
+                    <label for="int-bu"><span>Üst Eğriye Uzaklık bu (mm)</span></label>
+                    <input type="number" id="int-bu" value="7" min="0" oninput="updateSlopeInterpLab()" />
+                  </div>
+                </div>
+                <div class="metric-strip" id="interp-output" aria-live="polite"></div>
+              </div>
+
+              <div class="card" style="padding:1rem;">
+                <h4 style="margin:0 0 0.6rem;font-size:0.96rem;">2. Yamaç Eğimi: <code>θ = arctan(h / L)</code></h4>
+                <div class="control-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="ctrl-box">
+                    <label for="slp-h"><span>Yükselti Farkı h (m)</span><span id="slp-h-val">384 m</span></label>
+                    <input type="range" id="slp-h" min="10" max="1000" step="2" value="384" oninput="updateSlopeInterpLab()" />
+                  </div>
+                  <div class="ctrl-box">
+                    <label for="slp-l"><span>Yatay Uzaklık L (m)</span><span id="slp-l-val">625 m</span></label>
+                    <input type="range" id="slp-l" min="50" max="2000" step="25" value="625" oninput="updateSlopeInterpLab()" />
+                  </div>
+                </div>
+                <div class="svg-stage" id="slope-svg-wrap" style="padding:0.4rem;"></div>
+                <div class="metric-strip" id="slope-output" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 12 -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Laboratuvar 12 · Profil &amp; CBS Katmanları</span>
+                <h3 class="lab-title">Topografik Profil Çıkarıcı (1:25.000 · 10 m) ve CBS 4 Analiz Katmanı</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="prof-btn-single" aria-pressed="true" onclick="setProfileMode('single')">Tekil A–B Profili</button>
+                <button type="button" class="btn" id="prof-btn-super" aria-pressed="false" onclick="setProfileMode('super')">Süperimpoze Seri</button>
+                <button type="button" class="btn" id="prof-btn-comp" aria-pressed="false" onclick="setProfileMode('comp')">Birleşik (Kompozit)</button>
+                <button type="button" class="btn" id="prof-btn-proj" aria-pressed="false" onclick="setProfileMode('proj')">İzdüşümsel (Mürtesem)</button>
+              </div>
+            </div>
+            <div class="control-grid">
+              <div class="ctrl-box">
+                <label for="prof-va"><span>Düşey Abartma Oranı (VA)</span><span id="prof-va-val">2.5x</span></label>
+                <input type="range" id="prof-va" min="1" max="5" step="0.5" value="2.5" oninput="updateProfileLab()" />
+              </div>
+            </div>
+            <div class="svg-stage" id="profile-svg-wrap"></div>
+            <div class="callout" id="profile-desc" style="margin-top:0.75rem;" aria-live="polite"></div>
+
+            <div style="margin-top:1.35rem;padding-top:1.1rem;border-top:1px solid var(--border);">
+              <h4 style="margin:0 0 0.6rem;font-size:0.98rem;">CBS Analitik Fonksiyonları &amp; Heyelan Duyarlılık Katman Çakıştırması</h4>
+              <p style="font-size:0.84rem;color:var(--ink-secondary);margin:0 0 0.75rem;">CBS altı bileşenden oluşur: <strong>Yazılım, Donanım, İnsan, Veri, Metot, Ağ</strong>. Katmanları açıp kapatarak çakıştırma (overlay) etkisini inceleyin:</p>
+              <div class="layer-toggle-row">
+                <button type="button" class="btn" id="gis-l-slope" aria-pressed="true" onclick="toggleGisLayer('slope')">Eğim Katmanı (Yüzey)</button>
+                <button type="button" class="btn" id="gis-l-geo" aria-pressed="true" onclick="toggleGisLayer('geo')">Litoloji / Kil Katmanı (Sınıflama)</button>
+                <button type="button" class="btn" id="gis-l-buf" aria-pressed="true" onclick="toggleGisLayer('buf')">Akarsu Tampon Bölgesi (Komşuluk)</button>
+                <button type="button" class="btn" id="gis-l-net" aria-pressed="false" onclick="toggleGisLayer('net')">Yol Ağı &amp; Görünürlük (Bağlantı)</button>
+              </div>
+              <div class="svg-stage" id="gis-svg-wrap"></div>
+              <div class="metric-strip" id="gis-output" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             BÖLÜM 8: KAVRAM KARTLARI & SINAV PROVASI
+             =============================================================== -->
+        <section id="bolum-8" class="study-section">
+          <div class="section-header">
+            <div>
+              <div class="section-meta-row">
+                <span class="pill">Bölüm 08</span>
+                <span class="pill pill-emerald">Aktif Tekrar &amp; Değerlendirme</span>
+              </div>
+              <h2 class="section-title">Kavram Kartları (18 Kart) ve Açıklamalı Sınav Provası (14 Soru)</h2>
+            </div>
+            <button type="button" class="complete-btn" data-sec="bolum-8" onclick="toggleSectionDone('bolum-8')">Tamamlandı İşaretle</button>
+          </div>
+          <p class="section-standfirst">
+            Kartlara tıklayarak veya klavyeden <code>Enter</code> / <code>Boşluk</code> tuşuna basarak cevapları çevirin; sol/sağ ok tuşlarıyla kartlar arasında hızla gezinin.
+          </p>
+
+          <!-- Kavram Kartları -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Aktif Geri Çağırma · 3B Kartlar</span>
+                <h3 class="lab-title">Kartoğrafya Kavram Kartları</h3>
+              </div>
+              <div class="btn-row">
+                <span class="pill pill-emerald" id="fc-known-count">Öğrenilen: 0 / 18</span>
+                <button type="button" class="btn" onclick="resetKnownCards()">Sıfırla</button>
+              </div>
+            </div>
+            <div class="flashcard-stage">
+              <div class="flashcard" id="fc-card" tabindex="0" role="button" aria-label="Kavram kartını çevir" onclick="flipCard()" onkeydown="handleFcKey(event)">
+                <div class="fc-face fc-front">
+                  <span class="pill" id="fc-cat">Temeller</span>
+                  <div class="fc-term" id="fc-front-text"></div>
+                  <div class="fc-hint">Çevirmek için tıklayın veya Space / Enter tuşuna basın</div>
+                </div>
+                <div class="fc-face fc-back">
+                  <span class="pill pill-emerald">Açıklama</span>
+                  <div class="fc-def" id="fc-back-text"></div>
+                </div>
+              </div>
+            </div>
+            <div class="fc-controls" style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.55rem;margin-top:1rem;">
+              <button type="button" class="btn" onclick="prevCard()">← Önceki</button>
+              <button type="button" class="btn" onclick="flipCard()">Kartı Çevir</button>
+              <button type="button" class="btn" id="fc-mark-btn" onclick="toggleKnownCard()">Öğrendim İşaretle</button>
+              <button type="button" class="btn" onclick="nextCard()">Sonraki →</button>
+              <span class="pill" id="fc-counter" aria-live="polite">1 / 18</span>
+            </div>
+          </div>
+
+          <!-- Sınav Provası -->
+          <div class="lab-card">
+            <div class="lab-header">
+              <div>
+                <span class="pill">Sınav Provası · 14 Soru</span>
+                <h3 class="lab-title">Kategori Filtreli Açıklamalı Kartoğrafya Testi</h3>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="qcat-all" aria-pressed="true" onclick="filterQuiz('all')">Tümü</button>
+                <button type="button" class="btn" id="qcat-temel" aria-pressed="false" onclick="filterQuiz('temel')">Temeller &amp; Jeodezi</button>
+                <button type="button" class="btn" id="qcat-olcek" aria-pressed="false" onclick="filterQuiz('olcek')">Ölçek &amp; Koordinat</button>
+                <button type="button" class="btn" id="qcat-uzal" aria-pressed="false" onclick="filterQuiz('uzal')">Uzaktan Algılama &amp; CBS</button>
+                <button type="button" class="btn" id="qcat-topo" aria-pressed="false" onclick="filterQuiz('topo')">Topoğrafya &amp; Eğim</button>
+              </div>
+            </div>
+            <div class="metric-strip" style="margin-top:0;margin-bottom:1rem;">
+              <div class="metric-box">
+                <div class="m-lbl">Puan Durumu</div>
+                <div class="m-val" id="quiz-score" aria-live="polite">0 / 0 Doğru</div>
+              </div>
+              <div class="metric-box" style="display:flex;align-items:center;justify-content:flex-end;">
+                <button type="button" class="btn" onclick="resetQuiz()">Testi Sıfırla</button>
+              </div>
+            </div>
+            <div id="quiz-container"></div>
+          </div>
+        </section>
+
+        <!-- Altbilgi -->
+        <footer class="site-footer">
+          <div>Kartoğrafya Çalışma Stüdyosu — İnteraktif Ders Atlası ve Simülatörler</div>
+          <div>Hazırlayan: Enes Erkan · © 2026</div>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Hızlı Arama Modalı -->
+  <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="Hızlı arama" onclick="if(event.target===this) closeSearch()">
+    <div class="search-box">
+      <div class="search-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="search-input" placeholder="Kavram, projeksiyon, izohips, datum veya bölüm ara..." autocomplete="off" oninput="renderSearchResults(this.value)" />
+        <button type="button" class="icon-btn" onclick="closeSearch()" aria-label="Kapat">ESC</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <script>
+/* ==========================================================================
+   KARTOĞRAFYA ÇALIŞMA STÜDYOSU — VERİ KATMANI (data.js)
+   ========================================================================== */
+
+const CORE_TERMS = [
+  { tag: 'Etimoloji', term: 'Kartoğrafya', def: 'Antik Yunanca khártēs (kâğıt/harita) ve gráphein (çizmek) köklerinden türeyen; mekânsal verinin toplanması, işlenmesi ve harita tasarımı bilim ve sanatıdır.' },
+  { tag: 'Temel Tanım', term: 'Harita', def: 'Yeryüzünün veya bir gök cisminin tamamının ya da bir bölümünün belirli ölçekte küçültülüp matematiksel projeksiyonla düzleme aktarılmış sembolik gösterimidir.' },
+  { tag: 'Ölçekli Çizim', term: 'Plan (≥ 1:20.000)', def: 'Çok büyük ölçekli (1:500 – 1:20.000) teknik çizimlerdir; belirli bir ölçeğe ve ölçüm doğruluğuna sahip olduğu için harita kategorisindedir.' },
+  { tag: 'Ölçeksiz', term: 'Kroki', def: 'Ölçek ve projeksiyon kullanılmadan kabataslak çizilen yer tarifidir; harita sayılmaz.' },
+  { tag: 'Jeodezi', term: 'Geoit & Elipsoit', def: 'Geoit, yerçekimi eşpotansiyel fiziksel şekildir; referans elipsoidi (GRS80, WGS84) ise haritalama hesapları için kullanılan matematiksel dönel yüzeydir.' },
+  { tag: 'Tasarım', term: 'Genelleştirme', def: 'Ölçek küçüldükçe haritanın okunabilirliğini korumak amacıyla coğrafi detayların seçilmesi, basitleştirilmesi, birleştirilmesi ve kaydırılması sürecidir.' }
+];
+
+const HISTORY_DATA = [
+  { era: 'pre', year: 'MÖ ~6300–6100', title: 'Çatalhöyük Duvar Resmi', desc: 'Anadolu\'da keşfedilen, kerpiç yerleşme planı ve arka planda Hasan Dağı betimlemesi olarak yorumlanan en eski tarih öncesi harita örneklerinden biri (Delano Smith, 1987).' },
+  { era: 'pre', year: 'MÖ ~2300–1160', title: 'Nuzi Tableti & Torino Papirüsü', desc: 'Mezopotamya\'da Yorgan Tepe (Nuzi, MÖ 2300) ve Umma (MÖ 2100) kil tabletleri ile Mısır\'da altın madenlerini gösteren Torino Papirüsü (MÖ 1160).' },
+  { era: 'pre', year: 'MÖ ~276–194', title: 'Eratosthenes (İskenderiye)', desc: 'Helenistik Ptolemaios Mısır\'ında Syene–İskenderiye arasındaki 7,2° gölge açısı farkından Dünya\'nın çevresini geometrik olarak hesapladı.' },
+  { era: 'pre', year: 'MS ~150', title: 'Batlamyus (Ptolemaios)', desc: 'Geographia eserinde enlem-boylam koordinat listeleri ve konik projeksiyon ilkelerini sistemleştirerek haritacılığa matematiksel temel kazandırdı.' },
+  { era: 'mid', year: '9.–12. Yüzyıl', title: 'Hârizmî, Kaşgarlı Mahmud & El-İdrîsî', desc: 'Hârizmî koordinat tablolarını yeniledi; Kaşgarlı Mahmud (1072–1074) Dîvânu Lugâti\'t-Türk\'te Türk dünyasını çizdi; El-İdrîsî (1154) Tabula Rogeriana\'yı hazırladı.' },
+  { era: 'mid', year: '1375', title: 'Katalan Atlası & Portolanlar', desc: 'Manyetik pusulanın (Çin Han Hanedanı icadı, 11. yy denizcilik, 12. yy Akdeniz) yaygınlaşmasıyla kerte hatlı denizcilik haritaları gelişti.' },
+  { era: 'mid', year: '1507–1513', title: 'Waldseemüller & Piri Reis', desc: 'Waldseemüller (1507) haritada "America" adını ilk kez kullandı; Piri Reis (1513, Gelibolu) Atlantik ve Amerika kıyılarını gösteren portolan dünya haritasını çizdi.' },
+  { era: 'mid', year: '1567–1569', title: 'Ali Macar Reis & Mercator', desc: 'Ali Macar Reis Osmanlı deniz atlasını (1567), Gerardus Mercator ise denizcilikte sabit kerte açısını koruyan konformal silindirik projeksiyonu (1569) yayımladı.' },
+  { era: 'mod', year: '1858–1908', title: 'Hava Fotoğrafçılığı & Fotogrametri', desc: '1858\'de balondan, 1903\'te güvercin kamerasıyla, 1908\'de uçaktan çekilen hava fotoğrafları ve stereo fotogrametri haritacılığı dönüştürdü.' },
+  { era: 'mod', year: '1972 → Günümüz', title: 'Landsat 1, GNSS ve CBS', desc: '1972\'de Landsat 1 uydusuyla sivil uzaktan algılama çağı başladı; GNSS (GPS, GLONASS, Galileo, BeiDou), İHA ve CBS dijital kartoğrafyanın temelini oluşturdu.' }
+];
+
+const DIST_MAPS = [
+  { group: 'nitel', name: '1. Korokromatik Harita', desc: 'Miktar veya yoğunluk belirtmeden yalnızca nitel dağılışı renk/desenle gösterir (jeoloji, toprak tipleri, tarım ürünleri).', svg: '<rect x="6" y="8" width="44" height="28" rx="4" fill="#17594a" opacity="0.75"/><rect x="54" y="8" width="40" height="28" rx="4" fill="#b45309" opacity="0.75"/><rect x="6" y="40" width="88" height="24" rx="4" fill="#0284c7" opacity="0.55"/>' },
+  { group: 'nicel', name: '2. Koroplet Harita', desc: 'İdari sınırlar içindeki oran/yoğunluk verisini ton geçişleriyle sunar. Okunabilirlik için ideal aralık 5–7 sınıftır.', svg: '<rect x="8" y="10" width="26" height="24" fill="#d1fae5" stroke="#047857"/><rect x="36" y="10" width="28" height="24" fill="#34d399" stroke="#047857"/><rect x="66" y="10" width="26" height="24" fill="#047857" stroke="#047857"/><rect x="8" y="38" width="40" height="24" fill="#6ee7b7" stroke="#047857"/><rect x="50" y="38" width="42" height="24" fill="#065f46" stroke="#047857"/>' },
+  { group: 'nicel', name: '3. İzoplet (Eş Değer)', desc: 'Yükselti (izohips), sıcaklık (izoterm), basınç (izobar) veya derinlik (izobat) gibi sürekli yüzey olaylarını eş değer çizgileriyle gösterir.', svg: '<ellipse cx="50" cy="36" rx="40" ry="24" fill="none" stroke="#17594a" stroke-width="1.8"/><ellipse cx="50" cy="36" rx="28" ry="16" fill="none" stroke="#17594a" stroke-width="1.8"/><ellipse cx="50" cy="36" rx="15" ry="9" fill="none" stroke="#b45309" stroke-width="2"/>' },
+  { group: 'nicel', name: '4. Dasimetrik Harita', desc: 'İdari sınırlara bağlı kalmadan gerçek yoğunluk bölgelerini çizer; koroplet ve izoplet yöntemlerinin melez bileşimidir.', svg: '<path d="M10 56 Q28 16 56 26 T90 18 L90 62 L10 62 Z" fill="#0f766e" opacity="0.35"/><path d="M22 56 Q40 28 64 36 T88 32 L88 62 L22 62 Z" fill="#0f766e" opacity="0.65"/><path d="M40 56 Q55 40 76 46 L76 62 L40 62 Z" fill="#115e59"/>' },
+  { group: 'nicel', name: '5. Noktalama Haritası', desc: 'Eşit noktalar, alansal kare/daireler veya hacimsel küp/kürelerle sayı/yoğunluk gösterir; her noktanın değeri lejantta belirtilir.', svg: '<circle cx="22" cy="22" r="3" fill="#b45309"/><circle cx="30" cy="28" r="3" fill="#b45309"/><circle cx="25" cy="38" r="3" fill="#b45309"/><circle cx="52" cy="32" r="7" fill="#17594a" opacity="0.75"/><circle cx="76" cy="40" r="11" fill="#0284c7" opacity="0.7"/>' },
+  { group: 'nitel', name: '6. Kualitatif Sembol', desc: 'Maden, sanayi veya turizm gibi unsurları resimsel/geometrik sembollerle gösterir; semboller alttaki detayların kaybedilmemesini sağlayacak boyutta seçilir.', svg: '<polygon points="24,18 32,34 16,34" fill="#b45309"/><rect x="44" y="20" width="14" height="14" fill="#17594a"/><circle cx="76" cy="28" r="7" fill="#be123c"/><line x1="12" y1="50" x2="88" y2="50" stroke="#94a3b8" stroke-dasharray="3 3"/>' },
+  { group: 'nicel', name: '7. Dinamik (Akım)', desc: 'Göç, ticaret, enerji ve ulaşım hareketlerini yönlü oklarla gösterir; çizgi kalınlığı taşınan miktarla orantılıdır.', svg: '<path d="M12 52 Q48 10 86 24" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/><path d="M16 56 Q52 38 86 48" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><polygon points="88,24 78,19 80,29" fill="#0f766e"/>' },
+  { group: 'nitel', name: '8. Patern (Doku)', desc: 'Akarsu drenaj ağları, yerleşme dokuları, ulaşım şebekeleri ve tektonik hatların mekânsal düzenini kalıp halinde sergiler.', svg: '<path d="M12 16 L36 32 L62 28 L88 44 M36 32 L24 56 M62 28 L76 14 M52 30 L56 58" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>' },
+  { group: 'nicel', name: '9. Kartogram Harita', desc: 'Ülke veya bölge alanlarını nüfus, GSYH gibi istatistiki değerlerle orantılı biçimde yeniden ölçeklendirir.', svg: '<rect x="10" y="14" width="46" height="44" rx="5" fill="#17594a" opacity="0.8"/><rect x="60" y="14" width="28" height="22" rx="4" fill="#b45309" opacity="0.8"/><rect x="60" y="40" width="16" height="18" rx="3" fill="#0284c7" opacity="0.8"/>' }
+];
+
+const LANDFORMS = [
+  { id: 'tepe', name: 'Tepe', desc: 'İç içe kapanan halkalardan oluşur; yükselti merkezde en yüksek değere ulaşır. Zirve nokta veya üçgen sembolle işaretlenir.',
+    svg: '<g stroke="var(--accent)" fill="none" stroke-width="1.8"><ellipse cx="140" cy="105" rx="95" ry="62"/><ellipse cx="140" cy="105" rx="68" ry="44"/><ellipse cx="140" cy="105" rx="40" ry="26"/><ellipse cx="140" cy="105" rx="16" ry="10"/><circle cx="140" cy="105" r="2.5" fill="var(--amber)"/></g><text x="148" y="109" font-size="11" fill="var(--ink)" font-family="var(--font-mono)">542 m</text><text x="192" y="109" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">500</text><text x="238" y="109" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">450</text><path d="M310 155 Q365 148 405 60 Q445 148 500 155" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="405" y="48" text-anchor="middle" font-size="11" fill="var(--ink)" font-weight="700">Profil Kesiti (Zirve)</text>' },
+  { id: 'vadi', name: 'Vadi', desc: 'İzohipsler akarsu boyunca "V" şekli alır ve V\'nin sivri ucu her zaman yüksek tarafa (kaynağa) doğru bakar.',
+    svg: '<g stroke="var(--accent)" fill="none" stroke-width="1.8"><path d="M40 45 Q130 55 140 120 Q150 55 240 45"/><path d="M55 75 Q132 82 140 138 Q148 82 225 75"/><path d="M75 108 Q134 112 140 156 Q146 112 205 108"/></g><path d="M140 165 L140 55" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="4 2"/><polygon points="140,170 135,158 145,158" fill="#0284c7"/><text x="150" y="60" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">700 m (Kaynak)</text><text x="150" y="164" font-size="10" fill="#0284c7" font-family="var(--font-mono)">Akış Yönü ↓</text><path d="M310 55 L380 148 L430 148 L500 55" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="405" y="168" text-anchor="middle" font-size="11" fill="var(--ink)" font-weight="700">V Tabanlı Vadi Kesiti</text>' },
+  { id: 'sirt', name: 'Sırt', desc: 'İki yamacı birbirinden ayıran su bölümü eksenidir. İzohipslerin büklüm ("U" veya "V") ucu alçak yükseltiye doğru uzanır.',
+    svg: '<g stroke="var(--amber)" fill="none" stroke-width="1.8"><path d="M45 155 Q130 142 140 80 Q150 142 235 155"/><path d="M65 130 Q132 120 140 62 Q148 120 215 130"/><path d="M88 102 Q134 95 140 44 Q146 95 192 102"/></g><line x1="140" y1="40" x2="140" y2="160" stroke="var(--amber)" stroke-dasharray="5 3" stroke-width="2"/><text x="148" y="48" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">600 m</text><text x="148" y="158" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">400 m (Alçak)</text><path d="M310 155 L405 62 L500 155" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.5"/><text x="405" y="48" text-anchor="middle" font-size="11" fill="var(--ink)" font-weight="700">Sırt / Su Bölümü Kesiti</text>' },
+  { id: 'boyun', name: 'Boyun', desc: 'İki tepe arasında kalan alçak geçiş alanıdır; iki tepeyi çevreleyen ortak eğri içinde iki ayrı kapalı halka görülür.',
+    svg: '<g stroke="var(--accent)" fill="none" stroke-width="1.8"><path d="M40 105 C40 45 110 45 140 72 C170 45 240 45 240 105 C240 165 170 165 140 138 C110 165 40 165 40 105 Z"/><ellipse cx="88" cy="105" rx="28" ry="22"/><ellipse cx="192" cy="105" rx="28" ry="22"/></g><text x="140" y="109" text-anchor="middle" font-size="11" fill="var(--amber)" font-weight="700">Boyun</text><path d="M305 155 Q348 52 382 108 Q405 122 428 108 Q462 52 505 155" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="405" y="96" text-anchor="middle" font-size="11" fill="var(--amber)" font-weight="700">Boyun Geçidi</text>' },
+  { id: 'canak', name: 'Çanak / Kapalı Çukur', desc: 'Çevresine göre alçalan kapalı çukurluktur; yükseltinin içe doğru azaldığını göstermek için eğriler üzerinde içe bakan oklar (tarama tırnakları) bulunur.',
+    svg: '<g stroke="var(--coral)" fill="none" stroke-width="1.8"><ellipse cx="140" cy="105" rx="85" ry="54"/><ellipse cx="140" cy="105" rx="54" ry="34"/><ellipse cx="140" cy="105" rx="24" ry="15"/><line x1="140" y1="71" x2="140" y2="81"/><line x1="140" y1="139" x2="140" y2="129"/><line x1="86" y1="105" x2="96" y2="105"/><line x1="194" y1="105" x2="184" y2="105"/></g><text x="140" y="109" text-anchor="middle" font-size="10" fill="var(--coral)" font-family="var(--font-mono)">− Çukur</text><path d="M310 68 Q350 68 370 142 Q405 158 440 142 Q460 68 500 68" fill="none" stroke="var(--coral)" stroke-width="2.5"/><text x="405" y="55" text-anchor="middle" font-size="11" fill="var(--ink)" font-weight="700">Kapalı Çanak Kesiti</text>' },
+  { id: 'egimkirigi', name: 'Eğim Kırığı & Sahanlık', desc: 'İzohipslerin aniden sıklaşması eğimin arttığını (diklik/eğim kırığı), geniş aralıklı seyrelmesi ise düzleşen sahanlık/plato yüzeyini gösterir.',
+    svg: '<g stroke="var(--accent)" fill="none" stroke-width="1.8"><line x1="50" y1="35" x2="230" y2="35"/><line x1="50" y1="44" x2="230" y2="44"/><line x1="50" y1="53" x2="230" y2="53"/><line x1="50" y1="62" x2="230" y2="62"/><line x1="50" y1="110" x2="230" y2="110"/><line x1="50" y1="158" x2="230" y2="158"/></g><text x="140" y="28" text-anchor="middle" font-size="10" fill="var(--coral)" font-weight="700">Sık Eğriler = Dik Yamaç</text><text x="140" y="138" text-anchor="middle" font-size="10" fill="var(--emerald)" font-weight="700">Seyrek Eğriler = Sahanlık</text><path d="M310 48 L360 120 L455 128 L500 158" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="410" y="114" text-anchor="middle" font-size="10" fill="var(--emerald)" font-weight="700">Sahanlık</text>' }
+];
+
+const FLASHCARDS = [
+  { cat: 'Temeller', front: 'Plan ile Kroki arasındaki temel fark nedir?', back: 'Plan (≥ 1:20.000) belirli ölçeğe ve ölçüm doğruluğuna sahip olduğu için haritadır; kroki ölçeksiz kabataslak çizim olduğundan harita değildir.' },
+  { cat: 'Temeller', front: 'Bir haritanın 9 temel elemanı nelerdir?', back: 'Başlık, ölçek, yön oku, lejant, koordinat ağı, çerçeve, kaynak/tarih/projeksiyon-datum bilgisi, yer bulduru haritası ve ana harita gövdesi.' },
+  { cat: 'Tarihçe', front: 'Eratosthenes Dünya çevresini hangi yöntemle hesapladı?', back: '21 Haziran öğle vakti Syene\'de dik düşen güneş ile İskenderiye\'deki 7,2° (1/50 çember) gölge açısı farkı ve iki kent arası mesafeyi kullanarak.' },
+  { cat: 'Jeodezi', front: 'Türkiye\'nin resmî ulusal jeodezik datumu nedir?', back: 'TUREF (ITRF96, 2005.0 epoğu, GRS80 elipsoidi). TUSAGA-Aktif sabit GNSS istasyon ağıyla işletilir.' },
+  { cat: 'Jeodezi', front: 'ED50 ile TUREF/WGS84 arasında Türkiye\'de ne kadar kayma vardır?', back: 'ED50 yerel bir datum (Hayford 1924) olduğundan TUREF/WGS84 ile Türkiye genelinde yaklaşık 103–122 metre yatay konum farkı oluşur.' },
+  { cat: 'Projeksiyon', front: 'Konformal (Açı Koruyan) projeksiyonların temel özelliği nedir?', back: 'Açıları ve küçük alanların şekillerini korur (Mercator, UTM); ancak yüksek enlemlerde alanları büyük oranda abartır.' },
+  { cat: 'Ölçek', front: 'Harita fotokopiyle küçültüldüğünde hangi ölçek geçerliliğini korur?', back: 'Çizgi (grafik) ölçek haritayla aynı oranda küçülüp büyüdüğü için doğruluğunu korur; kesir ölçek bozulur.' },
+  { cat: 'Ölçek', front: 'Gerçek alan hesabı ölçek paydasıyla nasıl ilişkilidir?', back: 'Gerçek Alan = Harita Alanı × M². Uzunluklar M ile doğrusal, alanlar M² ile karesel olarak büyür.' },
+  { cat: 'Koordinat', front: 'Türkiye 6° UTM sisteminde hangi dilimlerde yer alır?', back: '35, 36, 37 ve 38. dilimlerde (Dilim Orta Meridyenleri: 27°, 33°, 39°, 45° D; enlem bantları S ve T).' },
+  { cat: 'Pafta', front: 'Türkiye\'nin ulusal 1:25.000 topoğrafya haritası kaç paftadır?', back: 'Harita Genel Müdürlüğü (HGM) kara sınırı kapsamı 5.547 paftadır (36°–44°K / 24°–48°D tam dikdörtgen ızgarası 7.488 paftadır).' },
+  { cat: 'GNSS', front: 'Küresel uydu konumlama (GNSS) kaç küresel sistemden oluşur?', back: 'Dört küresel sistem: GPS (ABD), GLONASS (Rusya), Galileo (AB) ve BeiDou (Çin). 3B konum için en az 4 uydu gerekir.' },
+  { cat: 'Uzaktan Algılama', front: 'NDVI formülü nedir ve hangi aralığı alır?', back: 'NDVI = (NIR − Red) / (NIR + Red). −1 ile +1 arasında değer alır; sağlıklı sık bitki örtüsü +0,5 ile +0,9 aralığındadır.' },
+  { cat: 'Uzaktan Algılama', front: 'Uzaktan algılamada optik spektrum hangi dalga boylarını kapsar?', back: 'Yaklaşık 0,3 µm – 14 µm aralığını (UV kenarı, Görünür 0,4–0,7 µm, NIR, SWIR ve Termal Kızılötesi).' },
+  { cat: 'Dağılış', front: 'Dasimetrik harita ile Koroplet harita arasındaki fark nedir?', back: 'Koroplet haritalar idari sınırlara bağlı renk tonlaması yapar; dasimetrik haritalar idari sınırlardan bağımsız, koroplet-izoplet melezi yoğunluk alanları çizer.' },
+  { cat: 'Röliyef', front: 'Gölgelendirme (Hillshade) yönteminde standart ışık yönü ve açısı nedir?', back: 'Kuzeybatı (315°) yönünden 45° yükseklik açısıyla ışık verilerek 0–255 gri tonlarında 3B derinlik hissi üretilir.' },
+  { cat: 'Topoğrafya', front: 'HGM 1:25.000 topoğrafya haritasında temel izohips aralığı kaç metredir?', back: '10 metredir (1:50.000 → 20 m, 1:100.000 → 50 m, 1:250.000 → 100 m).' },
+  { cat: 'Topoğrafya', front: 'WMM2025\'e göre Türkiye\'de manyetik sapma hangi yöndedir?', back: 'Doğu (+) yönündedir; İstanbul\'da ~+6°05\' (+6,09°), Ankara\'da ~+6°11\' (+6,18°) düzeyindedir.' },
+  { cat: 'Kartometri', front: 'Dik yamaçlarda eğim açısı neden arctan(h/L) ile hesaplanmalıdır?', back: '(h/L) × 57,3 yalnızca küçük açılar (< ~15°) için geçerli doğrusal yaklaşımdır; dik yamaçlarda birkaç derece hata üretir. Kesin değer θ = arctan(h/L) ile bulunur.' }
+];
+
+const QUIZ_DATA = [
+  { cat: 'temel', q: 'Aşağıdakilerden hangisi ölçeği bulunmadığı için bilimsel anlamda harita sayılmaz?', opts: ['1:1.000 İmar Planı', '1:25.000 Topoğrafya Paftası', 'Kroki', '1:5.000 Kadastro Planı'], ans: 2, exp: 'Krokiler ölçeksiz ve projeksiyonsuz kabataslak çizimlerdir; 1:20.000 ve daha büyük ölçekli planlar ise haritadır.' },
+  { cat: 'temel', q: 'Türkiye\'nin 2005 yılından beri yürürlükteki resmî ulusal jeodezik referans çerçevesi hangisidir?', opts: ['ED50 (Hayford 1924)', 'TUREF (ITRF96 / GRS80)', 'NAD83', 'Potsdam Datumu'], ans: 1, exp: 'TUREF (ITRF96, 2005.0 epoğu, GRS80 elipsoidi) Türkiye\'nin resmî jeosantrik datumudur ve TUSAGA-Aktif ağıyla işletilir.' },
+  { cat: 'temel', q: 'Denizcilikte sabit kerte açısını (yönü) korumak amacıyla 1569\'da geliştirilen konformal projeksiyon hangisidir?', opts: ['Mercator Projeksiyonu', 'Mollweide Projeksiyonu', 'Albers Eşit Alan Projeksiyonu', 'Robinson Projeksiyonu'], ans: 0, exp: 'Gerardus Mercator (1569) konformal silindirik projeksiyonu açıları korur, ancak yüksek enlemlerde alanları büyük oranda büyütür.' },
+  { cat: 'olcek', q: '1:50.000 ölçekli bir haritada 4 cm² ölçülen bir gölün gerçek alanı kaç km²\'dir?', opts: ['0,5 km²', '1,0 km²', '2,0 km²', '4,0 km²'], ans: 1, exp: '1:50.000 ölçekte 1 cm = 0,5 km → 1 cm² = 0,25 km². Dolayısıyla 4 cm² × 0,25 = 1,0 km² bulunur.' },
+  { cat: 'olcek', q: 'Türkiye 6° genişlikli UTM sisteminde hangi dilimler içinde yer alır?', opts: ['32–35. dilimler', '35–38. dilimler', '36–39. dilimler', '30–34. dilimler'], ans: 1, exp: 'Türkiye 26°–45° D boylamları arasında 35, 36, 37 ve 38. UTM dilimlerinde (DOM: 27°, 33°, 39°, 45° D) yer alır.' },
+  { cat: 'olcek', q: 'Harita Genel Müdürlüğü\'nün Türkiye kara sınırlarını kapsayan 1:25.000 ölçekli ulusal pafta sayısı kaçtır?', opts: ['468', '1.872', '5.547', '7.488'], ans: 2, exp: 'Türkiye kara sınırlarını kapsayan gerçek 1:25.000 takım haritası 5.547 paftadır (7.488 sayısı 36°–44°K / 24°–48°D dikdörtgen ızgarasının tamamıdır).' },
+  { cat: 'uzal', q: 'Sağlıklı ve yoğun bitki örtüsünün NDVI (Normalleştirilmiş Fark Bitki İndeksi) değeri neden yüksektir?', opts: ['Kırmızı bandı yüksek yansıtıp NIR bandını soğurduğu için', 'Klorofil kırmızı bandı soğurup hücre yapısı NIR bandını güçlü yansıttığı için', 'Yalnızca termal bant kullanıldığı için', 'Mikrodalga yansıması sıfır olduğu için'], ans: 1, exp: 'NDVI = (NIR − Red) / (NIR + Red). Sağlıklı bitki kırmızı ışığı fotosentezde soğurur, yakın kızılötesini (NIR) yüksek oranda yansıtır.' },
+  { cat: 'uzal', q: 'Güneş enerjisi yerine kendi ürettiği elektromanyetik enerjiyi hedefe gönderip geri dönen sinyali ölçen algılayıcılar nasıl adlandırılır?', opts: ['Pasif algılayıcılar', 'Aktif algılayıcılar (Radar / LiDAR)', 'Pankromatik algılayıcılar', 'Termal pasif tarayıcılar'], ans: 1, exp: 'Radar ve LiDAR gibi kendi enerji kaynağını üreten sistemler aktif algılayıcılardır; gece ve bulutlu havalarda da çalışabilirler.' },
+  { cat: 'uzal', q: 'İki veya daha fazla vektör/raster katmanının birleştirilerek yeni mekânsal bilgi üretilmesi (ör. heyelan duyarlılığı) hangi CBS fonksiyonudur?', opts: ['Tek katmanlı ölçme', 'Çakıştırma (Overlay)', 'Ağ (Network) analizi', 'Radyometrik düzeltme'], ans: 1, exp: 'Çakıştırma (Overlay), birden fazla katmanın geometrik veya aritmetik/mantıksal olarak üst üste bindirilmesiyle yeni analiz çıktısı üretir.' },
+  { cat: 'topo', q: '1:25.000 ölçekli standart HGM topoğrafya haritasında temel izohips aralığı kaç metredir?', opts: ['5 m', '10 m', '20 m', '25 m'], ans: 1, exp: 'HGM standartlarında 1:25.000 → 10 m, 1:50.000 → 20 m, 1:100.000 → 50 m, 1:250.000 → 100 m izohips aralığı kullanılır.' },
+  { cat: 'topo', q: 'İzohips haritasında akarsu vadisini tanımlayan temel kural hangisidir?', opts: ['İzohipslerin V ucu alçak yükseltiye bakar', 'İzohipslerin V ucu yüksek tarafa (kaynağa) bakar', 'İzohipsler içe dönük tarama okları taşır', 'İzohipsler birbirini dik keser'], ans: 1, exp: 'Vadilerde izohipslerin V şeklindeki büklüm ucu her zaman kaynağa (yüksek tarafa) bakar; sırtlarda ise alçak tarafa uzanır.' },
+  { cat: 'topo', q: 'Grid Kuzeyi ile Manyetik Kuzey arasındaki açıya ne ad verilir?', opts: ['Manyetik sapma açısı', 'İğne sapma açısı (Grid–Manyetik açı)', 'Yaklaşma açısı', 'Azimut açısı'], ans: 1, exp: 'Coğrafi–Manyetik arası Manyetik Sapma, Coğrafi–Grid arası Yaklaşma, Grid–Manyetik arası ise İğne Sapma Açısıdır.' },
+  { cat: 'topo', q: 'Yükselti farkı h = 384 m ve yatay uzaklığı L = 625 m olan bir yamacın kesin eğim açısı θ = arctan(h/L) kaç derecedir?', opts: ['25,40°', '31,57°', '34,83°', '38,40°'], ans: 1, exp: 'arctan(384 / 625) = arctan(0,6144) ≈ 31,57°. Küçük açı yaklaşımı (0,6144 × 57,3 ≈ 35,2°) 15° üstü dik yamaçlarda ~3,5° hata üretir.' },
+  { cat: 'temel', q: 'İdari sınırlardan bağımsız olarak nicel yoğunluk alanlarını gösteren, koroplet ile izoplet yöntemlerinin melezi kabul edilen harita türü hangisidir?', opts: ['Korokromatik harita', 'Dasimetrik harita', 'Kartogram', 'Patern haritası'], ans: 1, exp: 'Dasimetrik haritalar idari sınır kısıtını kaldırarak verinin gerçek mekânsal yoğunluk alanlarını renk tonlarıyla temsil eder.' }
+];
+  </script>
+
+  <script>
+/* ==========================================================================
+   KARTOĞRAFYA ÇALIŞMA STÜDYOSU — İNTERAKTİF LABORATUVARLAR (sims.js)
+   ========================================================================== */
+
+/* --- LAB 1: TARİHÇE & ERATOSTHENES --- */
+function filterHistory(era) {
+  ['all', 'pre', 'mid', 'mod'].forEach(k => {
+    const b = document.getElementById('hist-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === era ? 'true' : 'false');
+  });
+  const box = document.getElementById('history-timeline');
+  if (!box) return;
+  const list = era === 'all' ? HISTORY_DATA : HISTORY_DATA.filter(h => h.era === era);
+  box.innerHTML = list.map(h => `
+    <div class="tl-card">
+      <div class="tl-year">${h.year}</div>
+      <div class="tl-title">${h.title}</div>
+      <div class="tl-desc">${h.desc}</div>
+    </div>
+  `).join('');
+}
+
+function updateEratosthenes() {
+  const stadiaM = parseFloat(document.getElementById('era-stadia').value);
+  const angle = parseFloat(document.getElementById('era-angle').value);
+  document.getElementById('era-stadia-val').textContent = stadiaM.toFixed(1).replace('.', ',') + ' m';
+  document.getElementById('era-angle-val').textContent = angle.toFixed(1).replace('.', ',') + '°';
+
+  const distStadia = 5000;
+  const totalStadia = distStadia * (360 / angle);
+  const calcKm = (totalStadia * stadiaM) / 1000;
+  const realKm = 40008; // kutup çevresi
+  const errPct = ((calcKm - realKm) / realKm) * 100;
+
+  document.getElementById('era-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Hesaplanan Çevre (Stadyum)</div><div class="m-val">${Math.round(totalStadia).toLocaleString('tr-TR')}</div><div class="m-sub">5.000 stadyum × (360° / ${angle.toFixed(1)}°)</div></div>
+    <div class="metric-box"><div class="m-lbl">Hesaplanan Çevre (km)</div><div class="m-val">${Math.round(calcKm).toLocaleString('tr-TR')} km</div><div class="m-sub">Gerçek kutup çevresi: 40.008 km</div></div>
+    <div class="metric-box"><div class="m-lbl">Bağıl Sapma</div><div class="m-val">${errPct >= 0 ? '+' : ''}${errPct.toFixed(1).replace('.', ',')}%</div><div class="m-sub">${Math.abs(errPct) < 3 ? 'Olağanüstü yüksek doğruluk!' : 'Stadyum birimine bağlı sapma'}</div></div>
+  `;
+}
+
+/* --- LAB 2: PROJEKSİYON & TISSOT --- */
+const PROJ_MODES = {
+  conformal: {
+    name: 'Konformal (Açı Koruyan — Mercator / UTM)',
+    kept: 'Açılar ve küçük şekiller',
+    distorted: 'Alanlar (kutuplara doğru aşırı büyür)',
+    use: 'Denizcilik, havacılık, 1:25.000 topoğrafya (UTM)',
+    tissot: [
+      { cx: 120, cy: 52, rx: 24, ry: 24 }, { cx: 280, cy: 52, rx: 24, ry: 24 }, { cx: 440, cy: 52, rx: 24, ry: 24 },
+      { cx: 120, cy: 115, rx: 14, ry: 14 }, { cx: 280, cy: 115, rx: 14, ry: 14 }, { cx: 440, cy: 115, rx: 14, ry: 14 },
+      { cx: 120, cy: 178, rx: 24, ry: 24 }, { cx: 280, cy: 178, rx: 24, ry: 24 }, { cx: 440, cy: 178, rx: 24, ry: 24 }
+    ],
+    note: 'Tüm Tissot indikatrisleri kusursuz DAİRE kalır (şekil/açı korunur), ancak yüksek enlemlerde dairelerin alanı büyür.'
+  },
+  equalarea: {
+    name: 'Eşit Alan (Alan Koruyan — Mollweide / Albers)',
+    kept: 'Alan oranları (kıta ve ülke büyüklükleri)',
+    distorted: 'Açılar ve kenar şekilleri (elipsleşir)',
+    use: 'Nüfus yoğunluğu, orman/tarım alanı ve tematik dağılış haritaları',
+    tissot: [
+      { cx: 145, cy: 52, rx: 22, ry: 10 }, { cx: 280, cy: 52, rx: 18, ry: 12 }, { cx: 415, cy: 52, rx: 22, ry: 10 },
+      { cx: 110, cy: 115, rx: 14, ry: 15 }, { cx: 280, cy: 115, rx: 15, ry: 15 }, { cx: 450, cy: 115, rx: 14, ry: 15 },
+      { cx: 145, cy: 178, rx: 22, ry: 10 }, { cx: 280, cy: 178, rx: 18, ry: 12 }, { cx: 415, cy: 178, rx: 22, ry: 10 }
+    ],
+    note: 'Tissot indikatrisleri kenarlarda uzayıp eğilir (şekil bozulur), ancak her bir elipsin ALANI birbirine eşittir.'
+  },
+  equidist: {
+    name: 'Eşit Uzaklık (Azimutal / Konik Eşit Uzaklık)',
+    kept: 'Merkezden veya standart paralelden ölçülen uzunluklar',
+    distorted: 'Hem alan hem şekil merkezden uzaklaştıkça bozulur',
+    use: 'Hava ulaşım rotaları, sismik dalga yayılımı, radyo erişim menzili',
+    tissot: [
+      { cx: 140, cy: 55, rx: 19, ry: 14 }, { cx: 280, cy: 55, rx: 15, ry: 15 }, { cx: 420, cy: 55, rx: 19, ry: 14 },
+      { cx: 140, cy: 115, rx: 15, ry: 15 }, { cx: 280, cy: 115, rx: 15, ry: 15 }, { cx: 420, cy: 115, rx: 15, ry: 15 },
+      { cx: 140, cy: 175, rx: 19, ry: 14 }, { cx: 280, cy: 175, rx: 15, ry: 15 }, { cx: 420, cy: 175, rx: 19, ry: 14 }
+    ],
+    note: 'Belirli doğrultular (meridyenler veya merkezden çıkan ışınlar) boyunca ölçek sabit kalır.'
+  },
+  compromise: {
+    name: 'Uzlaşmacı (Robinson / Winkel Tripel)',
+    kept: 'Hiçbiri mutlak korunmaz; görsel denge optimize edilir',
+    distorted: 'Hem alan hem açı makul düzeyde dağıtılır',
+    use: 'Dünya atlasları, eğitim ve genel referans haritaları',
+    tissot: [
+      { cx: 135, cy: 55, rx: 18, ry: 14 }, { cx: 280, cy: 55, rx: 17, ry: 15 }, { cx: 425, cy: 55, rx: 18, ry: 14 },
+      { cx: 115, cy: 115, rx: 15, ry: 14 }, { cx: 280, cy: 115, rx: 15, ry: 15 }, { cx: 445, cy: 115, rx: 15, ry: 14 },
+      { cx: 135, cy: 175, rx: 18, ry: 14 }, { cx: 280, cy: 175, rx: 17, ry: 15 }, { cx: 425, cy: 175, rx: 18, ry: 14 }
+    ],
+    note: 'Aşırı kutup genişlemesi veya kenar sıkışması engellenerek göze en doğal gelen küresel denge kurulur.'
+  }
+};
+
+function setProjectionDemo(key) {
+  Object.keys(PROJ_MODES).forEach(k => {
+    const b = document.getElementById('proj-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+  });
+  const p = PROJ_MODES[key];
+  const circles = p.tissot.map(t => `<ellipse cx="${t.cx}" cy="${t.cy}" rx="${t.rx}" ry="${t.ry}" fill="var(--accent)" fill-opacity="0.28" stroke="var(--accent)" stroke-width="2"/>`).join('');
+  document.getElementById('proj-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 225" role="img" aria-label="${p.name} Tissot bozulma diyagramı">
+      <rect x="30" y="16" width="500" height="192" rx="${key==='conformal'?4:80}" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="1.5"/>
+      <line x1="30" y1="115" x2="530" y2="115" stroke="var(--amber)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <line x1="280" y1="16" x2="280" y2="208" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <line x1="30" y1="52" x2="530" y2="52" stroke="var(--border-subtle)"/>
+      <line x1="30" y1="178" x2="530" y2="178" stroke="var(--border-subtle)"/>
+      ${circles}
+      <text x="42" y="110" font-size="10" fill="var(--amber)" font-family="var(--font-mono)">Ekvator (0°)</text>
+      <text x="42" y="45" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">60° K</text>
+      <text x="42" y="172" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">60° G</text>
+    </svg>
+  `;
+  document.getElementById('proj-info').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Korunan Özellik</div><div class="m-val" style="font-size:0.95rem;">${p.kept}</div></div>
+    <div class="metric-box"><div class="m-lbl">Bozulan Özellik</div><div class="m-val" style="font-size:0.95rem;color:var(--coral);">${p.distorted}</div></div>
+    <div class="metric-box"><div class="m-lbl">Kullanım Alanı</div><div class="m-sub" style="margin-top:0.25rem;color:var(--ink);font-weight:600;">${p.use}</div><div class="m-sub">${p.note}</div></div>
+  `;
+}
+
+/* --- LAB 3: ÖLÇEK, UZUNLUK & ALAN --- */
+function updateScaleLab() {
+  const M = parseInt(document.getElementById('scale-denom').value, 10);
+  const hu = parseFloat(document.getElementById('map-len').value);
+  const ha = parseFloat(document.getElementById('map-area').value);
+  document.getElementById('scale-denom-lbl').textContent = '1:' + M.toLocaleString('tr-TR');
+  document.getElementById('map-len-val').textContent = hu.toFixed(1).replace('.', ',') + ' cm';
+  document.getElementById('map-area-val').textContent = ha.toFixed(0) + ' cm²';
+
+  const guKm = (hu * M) / 100000;
+  const gaKm2 = (ha * M * M) / 1e10;
+  const oneCmKm = M / 100000;
+
+  let segs = '';
+  for (let i = 0; i < 5; i++) {
+    const x = 60 + i * 88;
+    const fill = i % 2 === 0 ? 'var(--ink)' : 'var(--bg-elevated)';
+    segs += `<rect x="${x}" y="30" width="88" height="14" fill="${fill}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    segs += `<text x="${x}" y="62" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="var(--font-mono)">${(i * oneCmKm).toFixed(oneCmKm < 1 ? 2 : 1).replace('.', ',')}</text>`;
+  }
+  segs += `<text x="500" y="62" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="var(--font-mono)">${(5 * oneCmKm).toFixed(oneCmKm < 1 ? 2 : 1).replace('.', ',')} km</text>`;
+
+  document.getElementById('scale-bar-svg').innerHTML = `
+    <svg viewBox="0 0 560 76" role="img" aria-label="1:${M} çizgi ölçeği">
+      <text x="60" y="20" font-size="11" fill="var(--ink-muted)" font-family="var(--font-mono)">Çizgi (Grafik) Ölçek — 1:${M.toLocaleString('tr-TR')} (Her aralık = 1 cm = ${oneCmKm.toFixed(2).replace('.', ',')} km)</text>
+      ${segs}
+    </svg>
+  `;
+
+  document.getElementById('scale-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Gerçek Uzunluk (GU = HU × M)</div><div class="m-val">${guKm.toFixed(2).replace('.', ',')} km</div><div class="m-sub">${Math.round(guKm * 1000).toLocaleString('tr-TR')} metre</div></div>
+    <div class="metric-box"><div class="m-lbl">Gerçek Alan (GA = HA × M²)</div><div class="m-val">${gaKm2.toFixed(3).replace('.', ',')} km²</div><div class="m-sub">${(gaKm2 * 100).toFixed(1).replace('.', ',')} hektar</div></div>
+    <div class="metric-box"><div class="m-lbl">1 cm Harita Karşılığı</div><div class="m-val">${oneCmKm < 1 ? Math.round(oneCmKm * 1000) + ' m' : oneCmKm.toFixed(2).replace('.', ',') + ' km'}</div><div class="m-sub">1 cm² = ${(oneCmKm * oneCmKm).toFixed(4).replace('.', ',')} km²</div></div>
+  `;
+}
+
+/* --- LAB 4: DMS <-> DD & UTM TÜRKİYE --- */
+function updateCoordLab() {
+  const d = parseFloat(document.getElementById('dms-d').value) || 0;
+  const m = parseFloat(document.getElementById('dms-m').value) || 0;
+  const s = parseFloat(document.getElementById('dms-s').value) || 0;
+  const dd = d + m / 60 + s / 3600;
+
+  const lon = parseFloat(document.getElementById('utm-lon').value);
+  document.getElementById('utm-lon-val').textContent = lon.toFixed(1).replace('.', ',') + '° D';
+  const utmZone = Math.floor((lon + 180) / 6) + 1;
+  const dom6 = (utmZone - 31) * 6 + 3;
+  const dom3 = Math.round(lon / 3) * 3;
+
+  const zones = [
+    { z: 35, min: 24, max: 30, dom: 27, x: 40, w: 120 },
+    { z: 36, min: 30, max: 36, dom: 33, x: 160, w: 120 },
+    { z: 37, min: 36, max: 42, dom: 39, x: 280, w: 120 },
+    { z: 38, min: 42, max: 48, dom: 45, x: 400, w: 120 }
+  ];
+  const px = 40 + ((lon - 24) / 24) * 480;
+  const rects = zones.map(z => {
+    const active = z.z === utmZone;
+    return `<rect x="${z.x}" y="28" width="${z.w}" height="106" fill="${active ? 'var(--accent-soft)' : 'var(--bg-elevated)'}" stroke="${active ? 'var(--accent)' : 'var(--border)'}" stroke-width="${active ? 2.5 : 1.2}"/>
+      <text x="${z.x + 60}" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="${active ? 'var(--accent)' : 'var(--ink)'}">Dilim ${z.z} (S/T)</text>
+      <text x="${z.x + 60}" y="74" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">${z.min}°–${z.max}° D</text>
+      <text x="${z.x + 60}" y="94" text-anchor="middle" font-size="10" fill="var(--amber)" font-family="var(--font-mono)">DOM: ${z.dom}° D</text>`;
+  }).join('');
+
+  document.getElementById('utm-turkey-svg').innerHTML = `
+    <svg viewBox="0 0 560 152" role="img" aria-label="Türkiye 6 derecelik UTM dilimleri 35-38">
+      ${rects}
+      <line x1="${px}" y1="20" x2="${px}" y2="142" stroke="var(--coral)" stroke-width="2.5"/>
+      <circle cx="${px}" cy="116" r="5" fill="var(--coral)"/>
+      <text x="${Math.min(490, Math.max(70, px))}" y="18" text-anchor="middle" font-size="10" fill="var(--coral)" font-family="var(--font-mono)" font-weight="700">${lon.toFixed(1)}° D</text>
+    </svg>
+  `;
+
+  document.getElementById('coord-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Ondalık Derece (DD)</div><div class="m-val">${dd.toFixed(5)}°</div><div class="m-sub">${d}° ${m}' ${s}" → DD = D + M/60 + S/3600</div></div>
+    <div class="metric-box"><div class="m-lbl">6° UTM Dilimi (Türkiye)</div><div class="m-val">${utmZone}T / ${utmZone}S</div><div class="m-sub">Dilim Orta Meridyeni (DOM): ${dom6}° D</div></div>
+    <div class="metric-box"><div class="m-lbl">3° Ulusal TM (TUREF)</div><div class="m-val">DOM ${dom3}° D</div><div class="m-sub">Büyük ölçekli kadastro/harita sistemi</div></div>
+  `;
+}
+
+/* --- LAB 5: SPEKTRUM & NDVI --- */
+let currentBandMode = 'rgb';
+function setBandMode(mode) {
+  currentBandMode = mode;
+  ['rgb', 'fc'].forEach(k => {
+    const b = document.getElementById('band-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+  });
+  updateNdviLab();
+}
+
+function updateNdviLab() {
+  const nir = parseFloat(document.getElementById('ndvi-nir').value);
+  const red = parseFloat(document.getElementById('ndvi-red').value);
+  document.getElementById('ndvi-nir-val').textContent = nir.toFixed(2).replace('.', ',');
+  document.getElementById('ndvi-red-val').textContent = red.toFixed(2).replace('.', ',');
+
+  const ndvi = (nir - red) / (nir + red);
+  let cls = 'Su / Kar / Bulut', col = '#0284c7';
+  if (ndvi >= 0.6) { cls = 'Yoğun ve Sağlıklı Orman / Bitki Örtüsü'; col = '#047857'; }
+  else if (ndvi >= 0.3) { cls = 'Orta Yoğunlukta Bitki / Tarım / Çayır'; col = '#10b981'; }
+  else if (ndvi >= 0.1) { cls = 'Seyrek Bitki / Çıplak Toprak / Kayaç'; col = '#b45309'; }
+
+  const markerX = 60 + ((ndvi + 1) / 2) * 440;
+  const vegColor = currentBandMode === 'fc' ? '#e11d48' : col;
+  const modeText = currentBandMode === 'fc'
+    ? 'Yalancı Renk (R←NIR, G←Red, B←Green): Sağlıklı bitki örtüsü parlak KIRMIZI görünür.'
+    : 'Normal Renk (R←Red, G←Green, B←Blue): İnsan gözünün algıladığı doğal renkler.';
+
+  document.getElementById('ndvi-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 156" role="img" aria-label="Elektromanyetik spektrum ve NDVI göstergesi">
+      <defs>
+        <linearGradient id="ndviGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0284c7"/>
+          <stop offset="50%" stop-color="#d6c8b0"/>
+          <stop offset="75%" stop-color="#34d399"/>
+          <stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+      </defs>
+      <rect x="20" y="14" width="520" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border)"/>
+      <rect x="30" y="20" width="90" height="24" rx="3" fill="#3b82f6" opacity="0.25"/>
+      <text x="75" y="36" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">Görünür 0,4–0,7µm</text>
+      <rect x="126" y="20" width="96" height="24" rx="3" fill="${vegColor}" opacity="0.35"/>
+      <text x="174" y="36" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">NIR 0,76–0,90µm</text>
+      <rect x="228" y="20" width="106" height="24" rx="3" fill="#f59e0b" opacity="0.25"/>
+      <text x="281" y="36" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">SWIR 1,55–2,35µm</text>
+      <rect x="340" y="20" width="100" height="24" rx="3" fill="#e11d48" opacity="0.22"/>
+      <text x="390" y="36" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">Termal 10–12,5µm</text>
+      <rect x="446" y="20" width="84" height="24" rx="3" fill="#6d28d9" opacity="0.22"/>
+      <text x="488" y="36" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">Mikrodalga</text>
+
+      <text x="60" y="76" font-size="11" fill="var(--ink)" font-weight="700">NDVI Skalası (−1,0 → +1,0)</text>
+      <rect x="60" y="84" width="440" height="18" rx="9" fill="url(#ndviGrad)" stroke="var(--border)"/>
+      <circle cx="${markerX}" cy="93" r="8" fill="var(--bg-elevated)" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="60" y="118" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">−1,0 (Su)</text>
+      <text x="280" y="118" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">0,0 (Çıplak)</text>
+      <text x="500" y="118" text-anchor="end" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">+1,0 (Sık Bitki)</text>
+      <text x="280" y="144" text-anchor="middle" font-size="11" fill="${vegColor}" font-weight="600">${modeText}</text>
+    </svg>
+  `;
+  document.getElementById('ndvi-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Hesaplanan NDVI</div><div class="m-val" style="color:${col};">${ndvi >= 0 ? '+' : ''}${ndvi.toFixed(2).replace('.', ',')}</div><div class="m-sub">(NIR − Red) / (NIR + Red)</div></div>
+    <div class="metric-box"><div class="m-lbl">Yüzey Yorumu</div><div class="m-val" style="font-size:0.96rem;">${cls}</div><div class="m-sub">Bant oranlama, eğim ve gölge etkisini azaltır.</div></div>
+  `;
+}
+
+/* --- LAB 6: GÖRÜNTÜ İŞLEME & STEREO --- */
+const IMGP_STEPS = [
+  { title: '1. Görüntü Düzeltme (Image Correction)', bullets: [
+    '<strong>Radyometrik Düzeltme:</strong> Atmosferik saçılma, aydınlatma farkı ve sensör parazitlerinden doğan parlaklık hatalarını giderir.',
+    '<strong>Geometrik Düzeltme:</strong> Sensör yüksekliği, yer eğriliği ve Dünya dönüşünden doğan bozulmaları gidererek görüntüyü koordinat sistemine oturtur (dönüşüm + yeniden örnekleme).'
+  ]},
+  { title: '2. Görüntü İyileştirme (Image Enhancement)', bullets: [
+    '<strong>Kontrast Germe:</strong> En düşük DN değerini 0\'a, en yüksek DN değerini 255\'e yayarak görsel ayırt ediciliği artırır (histogram şekli korunur).',
+    '<strong>Filtreleme &amp; Bant Oranlama (Ratioing):</strong> Eğim, bakı ve gölge farklarını bastırır (ör. yaprak döken bitkide aydınlık 48/50 = 0,96 ve gölge 18/19 = 0,96 aynı oranı verir).'
+  ]},
+  { title: '3. Görüntü Yorumlama — 7 Temel Eleman', bullets: [
+    '<strong>Ton, Şekil, Boyut, Biçim, Doku, Konum ve İlişki:</strong> Uzman yorumcu bu yedi görsel ipucunu birlikte değerlendirerek arazi örtüsü ve jeomorfolojik birimleri ayırt eder.'
+  ]},
+  { title: '4. Görüntü Sınıflama &amp; Stereoskopik Görüş', bullets: [
+    '<strong>Kontrollü (Supervised) vs. Kontrolsüz (Unsupervised) Sınıflama:</strong> Eğitim alanlarıyla veya otomatik kümelemeyle pikseller bitki, su, yerleşme sınıflarına ayrılır ve <em>Doğruluk Belirleme</em> yapılır.',
+    '<strong>Stereo Hava Fotoğrafları (Stereopair):</strong> Bindirmeli çekilen iki fotoğraf insan gözünün ~6 cm paralaks prensibiyle (binoküler derinlik algısı ~450–650 m\'ye kadar etkilidir) aynalı/dijital stereoskop veya anaglif (kırmızı-camgöbeği) gözlükle 3B yükselti çıkarımı sağlar.'
+  ]}
+];
+
+function setImgProcStep(idx) {
+  [0, 1, 2, 3].forEach(i => {
+    const b = document.getElementById('imgp-btn-' + i);
+    if (b) b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+  });
+  const s = IMGP_STEPS[idx];
+  document.getElementById('imgp-panel').innerHTML = `
+    <div class="card" style="padding:1.1rem;">
+      <h4 style="margin:0 0 0.55rem;color:var(--accent);font-size:1rem;">${s.title}</h4>
+      <ul style="margin:0;padding-left:1.2rem;font-size:0.88rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.45rem;">
+        ${s.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+}
+
+/* --- LAB 7: 9 DAĞILIŞ HARİTASI --- */
+function filterDistMaps(group) {
+  ['all', 'nitel', 'nicel'].forEach(k => {
+    const b = document.getElementById('distm-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === group ? 'true' : 'false');
+  });
+  const grid = document.getElementById('dist-maps-grid');
+  const list = group === 'all' ? DIST_MAPS : DIST_MAPS.filter(d => d.group === group);
+  grid.innerHTML = list.map(d => `
+    <div class="mini-svg-card">
+      <div class="mini-svg-preview">
+        <svg viewBox="0 0 100 72" width="110" height="72" aria-hidden="true">${d.svg}</svg>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+        <strong style="font-size:0.93rem;">${d.name}</strong>
+        <span class="pill ${d.group==='nicel'?'pill-emerald':'pill-amber'}">${d.group==='nicel'?'Nicel':'Nitel'}</span>
+      </div>
+      <div style="font-size:0.83rem;color:var(--ink-secondary);">${d.desc}</div>
+    </div>
+  `).join('');
+}
+
+/* --- LAB 8: 5 RÖLİYEF GÖSTERİM YÖNTEMİ --- */
+const RELIEF_METHODS = {
+  izohips: {
+    desc: '<strong>İzohips (Eşyükselti Eğrisi) Metodu:</strong> Aynı yükseltideki noktaları birleştiren kapalı eğrilerdir. Topoğrafya haritalarında en yaygın ve sayısal olarak en hassas yöntemdir.',
+    svg: '<g stroke="var(--accent)" fill="none" stroke-width="2"><ellipse cx="280" cy="100" rx="170" ry="72"/><ellipse cx="280" cy="100" rx="130" ry="54"/><ellipse cx="280" cy="100" rx="90" ry="37"/><ellipse cx="280" cy="100" rx="50" ry="20"/><ellipse cx="280" cy="100" rx="18" ry="8"/></g><text x="280" y="104" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="var(--font-mono)">500 m</text>'
+  },
+  tarama: {
+    desc: '<strong>Tarama (Hachure) Metodu:</strong> 1799\'da Saksonyalı askerî topograf Johann Georg Lehmann tarafından sistemleştirilmiştir. Çizgiler maksimum eğim yönünde çizilir; eğim arttıkça çizgiler kalınlaşır ve sıklaşır.',
+    svg: (() => {
+      let lines = '';
+      for (let a = 0; a < 360; a += 10) {
+        const rad = a * Math.PI / 180;
+        const x1 = 280 + Math.cos(rad) * 40, y1 = 100 + Math.sin(rad) * 18;
+        const x2 = 280 + Math.cos(rad) * 155, y2 = 100 + Math.sin(rad) * 68;
+        const w = (a > 120 && a < 240) ? 2.6 : 1.2;
+        lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${w}" opacity="0.75"/>`;
+      }
+      return lines + '<ellipse cx="280" cy="100" rx="34" ry="15" fill="var(--bg-elevated)" stroke="var(--ink)" stroke-width="1"/>';
+    })()
+  },
+  golge: {
+    desc: '<strong>Gölgelendirme (Hillshade) Metodu:</strong> Araziye genellikle Kuzeybatı (315°) yönünden 45° açıyla ışık düşürülerek aydınlık ve gölgeli yamaçlar (0–255 gri tonu) üzerinden 3B derinlik hissi üretilir.',
+    svg: '<defs><radialGradient id="hillG" cx="35%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#334155"/></radialGradient></defs><ellipse cx="280" cy="100" rx="165" ry="70" fill="url(#hillG)" stroke="var(--border)"/><text x="86" y="34" font-size="11" fill="var(--amber)" font-weight="700">☀ KB (315° · 45°)</text><line x1="140" y1="42" x2="210" y2="72" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3"/>'
+  },
+  renk: {
+    desc: '<strong>Hipsometrik Renklendirme Metodu:</strong> Yükselti basamaklarını mavi-yeşil-sarı-turuncu-kahverengi renk skalasıyla gösterir; izohipslerle birlikte kullanıldığında en yüksek okuma netliğini sağlar.',
+    svg: '<ellipse cx="280" cy="100" rx="170" ry="72" fill="#86efac"/><ellipse cx="280" cy="100" rx="130" ry="54" fill="#fde047"/><ellipse cx="280" cy="100" rx="90" ry="37" fill="#fb923c"/><ellipse cx="280" cy="100" rx="50" ry="20" fill="#b45309"/><ellipse cx="280" cy="100" rx="18" ry="8" fill="#78350f"/>'
+  },
+  kabartma: {
+    desc: '<strong>Kabartma (3B Fiziksel Model) Yöntemi:</strong> Yatay ve düşey ölçek kullanılarak topoğrafyanın üç boyutlu fiziksel maketi üretilir. Görsel algısı çok güçlüdür ancak taşınması ve çoğaltılması zordur.',
+    svg: '<polygon points="100,155 280,185 460,155 280,125" fill="var(--bg-inset)" stroke="var(--border)"/><path d="M120 152 Q220 135 280 42 Q340 135 440 152 Q280 178 120 152 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><path d="M280 42 L280 176" stroke="var(--accent)" stroke-dasharray="4 3" opacity="0.55"/>'
+  }
+};
+
+function setReliefMethod(key) {
+  Object.keys(RELIEF_METHODS).forEach(k => {
+    const b = document.getElementById('rel-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+  });
+  const r = RELIEF_METHODS[key];
+  document.getElementById('relief-svg-wrap').innerHTML = `<svg viewBox="0 0 560 198" role="img" aria-label="${key} röliyef gösterimi">${r.svg}</svg>`;
+  document.getElementById('relief-desc').innerHTML = r.desc;
+}
+
+/* --- LAB 9: ÜÇ KUZEY & WMM2025 --- */
+function setDeclinationPreset(mag, grid, label) {
+  document.getElementById('dec-mag').value = mag;
+  document.getElementById('dec-grid').value = grid;
+  updateNorthLab(label);
+}
+
+function updateNorthLab(presetLabel) {
+  const mag = parseFloat(document.getElementById('dec-mag').value);
+  const grid = parseFloat(document.getElementById('dec-grid').value);
+  const azTrue = parseFloat(document.getElementById('dec-az').value);
+
+  document.getElementById('dec-mag-val').textContent = (mag >= 0 ? '+' : '') + mag.toFixed(2).replace('.', ',') + '° ' + (mag >= 0 ? 'D' : 'B');
+  document.getElementById('dec-grid-val').textContent = (grid >= 0 ? '+' : '') + grid.toFixed(1).replace('.', ',') + '°';
+  document.getElementById('dec-az-val').textContent = azTrue + '°';
+
+  const gmAngle = mag - grid;
+  const azMag = ((azTrue - mag) % 360 + 360) % 360;
+  const azGrid = ((azTrue - grid) % 360 + 360) % 360;
+
+  const cx = 280, cy = 155, len = 115;
+  function ray(deg, r) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + Math.cos(rad) * r, cy + Math.sin(rad) * r];
+  }
+  const [mx, my] = ray(mag * 3, len); // açı görsel netlik için 3x büyütülür
+  const [gx, gy] = ray(grid * 3, len - 10);
+  const [tx, ty] = ray(azTrue, 95);
+
+  document.getElementById('north-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 210" role="img" aria-label="Üç kuzey pusula diyagramı">
+      <circle cx="${cx}" cy="${cy}" r="98" fill="var(--bg-elevated)" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - len}" stroke="var(--ink)" stroke-width="2.4"/>
+      <text x="${cx}" y="${cy - len - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">★ Coğrafi Kuzey (0°)</text>
+      <line x1="${cx}" y1="${cy}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="var(--accent)" stroke-width="2.2"/>
+      <text x="${gx.toFixed(1)}" y="${(gy - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">GN</text>
+      <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="var(--coral)" stroke-width="2.4"/>
+      <text x="${mx.toFixed(1)}" y="${(my - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--coral)">MN (${mag>=0?'+':''}${mag.toFixed(1)}°)</text>
+      <line x1="${cx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--amber)" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.5" fill="var(--amber)"/>
+      <text x="16" y="200" font-size="10" fill="var(--ink-muted)">Not: Kuzey sapma açıları görsel netlik için 3× ölçeklenmiştir.${presetLabel ? ' Seçili konum: ' + presetLabel : ''}</text>
+    </svg>
+  `;
+
+  document.getElementById('north-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">İğne Sapma (Grid–Manyetik)</div><div class="m-val">${gmAngle >= 0 ? '+' : ''}${gmAngle.toFixed(2).replace('.', ',')}°</div><div class="m-sub">Harita–pusula çakıştırma açısı</div></div>
+    <div class="metric-box"><div class="m-lbl">Pusula (Manyetik) Semti</div><div class="m-val">${azMag.toFixed(1).replace('.', ',')}°</div><div class="m-sub">Coğrafi semt (${azTrue}°) − Sapma</div></div>
+    <div class="metric-box"><div class="m-lbl">Grid (Harita) Semti</div><div class="m-val">${azGrid.toFixed(1).replace('.', ',')}°</div><div class="m-sub">WMM2025 Türkiye: Doğu (+)</div></div>
+  `;
+}
+
+/* --- LAB 10: İZOHİPS YERŞEKİLLERİ --- */
+function initLandforms() {
+  const wrap = document.getElementById('landform-btns');
+  wrap.innerHTML = LANDFORMS.map((lf, i) => `<button type="button" class="btn" id="lf-btn-${lf.id}" aria-pressed="${i===0?'true':'false'}" onclick="setLandform('${lf.id}')">${lf.name}</button>`).join('');
+  setLandform(LANDFORMS[0].id);
+}
+
+function setLandform(id) {
+  LANDFORMS.forEach(lf => {
+    const b = document.getElementById('lf-btn-' + lf.id);
+    if (b) b.setAttribute('aria-pressed', lf.id === id ? 'true' : 'false');
+  });
+  const lf = LANDFORMS.find(x => x.id === id) || LANDFORMS[0];
+  document.getElementById('landform-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 190" role="img" aria-label="${lf.name} izohips ve profil gösterimi">
+      <line x1="278" y1="16" x2="278" y2="176" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <text x="140" y="18" text-anchor="middle" font-size="11" fill="var(--ink-muted)" font-weight="700">2B İzohips Görünümü</text>
+      <text x="415" y="18" text-anchor="middle" font-size="11" fill="var(--ink-muted)" font-weight="700">3B Profil Kesiti</text>
+      ${lf.svg}
+    </svg>
+  `;
+  document.getElementById('landform-desc').innerHTML = `<strong>${lf.name}:</strong> ${lf.desc}`;
+}
+
+/* --- LAB 11: ENTERPOLASYON & KESİN EĞİM --- */
+function updateSlopeInterpLab() {
+  const a = parseFloat(document.getElementById('int-a').value) || 0;
+  const b = parseFloat(document.getElementById('int-b').value) || 0;
+  const eau = Math.max(0.1, parseFloat(document.getElementById('int-eau').value) || 1);
+  const bu = Math.min(eau, Math.max(0, parseFloat(document.getElementById('int-bu').value) || 0));
+  const x = b - ((b - a) * bu / eau);
+
+  document.getElementById('interp-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Hesaplanan Nokta Yükseltisi (x)</div><div class="m-val">${x.toFixed(2).replace('.', ',')} m</div><div class="m-sub">${b} − ((${b}−${a}) × ${bu} / ${eau})</div></div>
+  `;
+
+  const h = parseFloat(document.getElementById('slp-h').value);
+  const L = parseFloat(document.getElementById('slp-l').value);
+  document.getElementById('slp-h-val').textContent = h + ' m';
+  document.getElementById('slp-l-val').textContent = L + ' m';
+
+  const ratio = h / L;
+  const pct = ratio * 100;
+  const perm = ratio * 1000;
+  const degExact = Math.atan(ratio) * (180 / Math.PI);
+  const degApprox = ratio * 57.3;
+  const diff = Math.abs(degApprox - degExact);
+
+  const triH = Math.min(82, Math.max(12, Math.tan(Math.atan(ratio)) * 110));
+  document.getElementById('slope-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 260 104" role="img" aria-label="Eğim üçgeni">
+      <polygon points="30,90 210,90 210,${(90 - triH).toFixed(1)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="120" y="102" text-anchor="middle" font-size="10" fill="var(--ink-muted)" font-family="var(--font-mono)">L = ${L} m</text>
+      <text x="216" y="${(90 - triH/2).toFixed(1)}" font-size="10" fill="var(--amber)" font-family="var(--font-mono)">h=${h}m</text>
+      <text x="64" y="84" font-size="10" fill="var(--accent)" font-weight="700" font-family="var(--font-mono)">θ=${degExact.toFixed(1)}°</text>
+    </svg>
+  `;
+
+  document.getElementById('slope-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Yüzde / Binde</div><div class="m-val">%${pct.toFixed(1).replace('.', ',')}</div><div class="m-sub">‰${perm.toFixed(0)}</div></div>
+    <div class="metric-box"><div class="m-lbl">Kesin Derece (arctan)</div><div class="m-val">${degExact.toFixed(2).replace('.', ',')}°</div><div class="m-sub">${degExact > 15 ? 'Dik eğim! (×57,3 yaklaşımı ' + diff.toFixed(2).replace('.', ',') + '° sapar)' : 'Küçük açı (<15°): yaklaşım uyumlu'}</div></div>
+  `;
+}
+
+/* --- LAB 12: PROFİL & CBS --- */
+let currentProfileMode = 'single';
+function setProfileMode(mode) {
+  currentProfileMode = mode;
+  ['single', 'super', 'comp', 'proj'].forEach(k => {
+    const b = document.getElementById('prof-btn-' + k);
+    if (b) b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+  });
+  updateProfileLab();
+}
+
+function updateProfileLab() {
+  const va = parseFloat(document.getElementById('prof-va').value);
+  document.getElementById('prof-va-val').textContent = va.toFixed(1).replace('.', ',') + 'x';
+  const base = [100, 120, 150, 190, 170, 140, 180, 230, 210, 160, 130];
+  const s2   = [110, 140, 175, 160, 130, 155, 200, 185, 165, 145, 120];
+  const s3   = [95, 115, 135, 165, 205, 195, 150, 170, 195, 150, 115];
+
+  function toPath(arr) {
+    return arr.map((v, i) => {
+      const x = 45 + i * 47;
+      const y = 172 - (v - 90) * (0.38 * va / 1.5);
+      return `${i===0?'M':'L'}${x},${Math.max(20, y).toFixed(1)}`;
+    }).join(' ');
+  }
+
+  let paths = '';
+  let desc = '';
+  if (currentProfileMode === 'single') {
+    paths = `<path d="${toPath(base)} L515,172 L45,172 Z" fill="var(--accent-soft)"/><path d="${toPath(base)}" fill="none" stroke="var(--accent)" stroke-width="2.6"/>`;
+    desc = '<strong>Tekil A–B Profili (1:25.000 · 10 m izohips):</strong> Kesit hattının kestiği izohips yükseltileri yatay ve düşey ölçeğe göre işaretlenerek arazi kabartısı ortaya çıkarılır.';
+  } else if (currentProfileMode === 'super') {
+    paths = `<path d="${toPath(base)}" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="${toPath(s2)}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/><path d="${toPath(s3)}" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="2 3"/>`;
+    desc = '<strong>Süperimpoze (Üst Üste) Profil Serisi:</strong> Paralel kesit hatlarından çıkarılan tüm profiller eksiksiz biçimde aynı eksen üzerinde üst üste çizilir.';
+  } else if (currentProfileMode === 'comp') {
+    const comp = base.map((v, i) => Math.max(v, s2[i], s3[i]));
+    paths = `<path d="${toPath(comp)} L515,172 L45,172 Z" fill="var(--emerald-soft)"/><path d="${toPath(comp)}" fill="none" stroke="var(--emerald)" stroke-width="2.8"/>`;
+    desc = '<strong>Birleşik (Kompozit) Profil:</strong> Tüm paralel kesitlerdeki en yüksek noktaların üst zarfı birleştirilerek bölgenin ufuk hattı (silueti) elde edilir.';
+  } else {
+    paths = `<path d="${toPath(s3)}" fill="var(--bg-elevated)" stroke="var(--coral)" stroke-width="1.8" opacity="0.75"/><path d="${toPath(s2)}" fill="var(--bg-elevated)" stroke="var(--amber)" stroke-width="2" opacity="0.88"/><path d="${toPath(base)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>`;
+    desc = '<strong>İzdüşümsel (Mürtesem) Profil:</strong> Öndeki profilin arkasında kalan alçak kesimler gizlenir; yalnızca önden bakıldığında görülebilen yüksek sırtlar çizilir.';
+  }
+
+  document.getElementById('profile-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 192" role="img" aria-label="Topografik profil grafiği">
+      <line x1="45" y1="20" x2="45" y2="172" stroke="var(--ink-muted)"/>
+      <line x1="45" y1="172" x2="520" y2="172" stroke="var(--ink-muted)"/>
+      ${paths}
+      <text x="45" y="186" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">A (0 m)</text>
+      <text x="515" y="186" text-anchor="end" font-size="10" fill="var(--ink)" font-family="var(--font-mono)">B (2.500 m)</text>
+    </svg>
+  `;
+  document.getElementById('profile-desc').innerHTML = desc;
+}
+
+const gisLayers = { slope: true, geo: true, buf: true, net: false };
+function toggleGisLayer(k) {
+  gisLayers[k] = !gisLayers[k];
+  const b = document.getElementById('gis-l-' + k);
+  if (b) b.setAttribute('aria-pressed', gisLayers[k] ? 'true' : 'false');
+  renderGisLab();
+}
+
+function renderGisLab() {
+  const activeCount = Object.values(gisLayers).filter(Boolean).length;
+  const risk = (gisLayers.slope && gisLayers.geo && gisLayers.buf) ? 'Yüksek Duyarlılık Bölgesi Tespit Edildi (Çakışma)' : (activeCount >= 2 ? 'Kısmi Çakıştırma Aktif' : 'Tek Katman Görüntüleme');
+  document.getElementById('gis-svg-wrap').innerHTML = `
+    <svg viewBox="0 0 560 156" role="img" aria-label="CBS katman çakıştırma diyagramı">
+      <rect x="20" y="14" width="520" height="128" rx="8" fill="var(--bg-elevated)" stroke="var(--border)"/>
+      ${gisLayers.slope ? '<rect x="110" y="24" width="210" height="104" rx="14" fill="#f59e0b" opacity="0.28" stroke="#b45309" stroke-width="1.8"/><text x="122" y="42" font-size="10" fill="#b45309" font-weight="700">Dik Eğim (&gt;20°)</text>' : ''}
+      ${gisLayers.geo ? '<ellipse cx="290" cy="84" rx="125" ry="48" fill="#6d28d9" opacity="0.22" stroke="#6d28d9" stroke-width="1.8"/><text x="335" y="122" font-size="10" fill="#6d28d9" font-weight="700">Killi Litoloji</text>' : ''}
+      ${gisLayers.buf ? '<path d="M60 130 Q210 90 280 78 T500 32" fill="none" stroke="#0284c7" stroke-width="24" opacity="0.22" stroke-linecap="round"/><path d="M60 130 Q210 90 280 78 T500 32" fill="none" stroke="#0284c7" stroke-width="2.5"/>' : ''}
+      ${gisLayers.net ? '<path d="M40 38 L220 74 L380 56 L520 116" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 3"/><circle cx="220" cy="74" r="5" fill="var(--emerald)"/>' : ''}
+      ${(gisLayers.slope && gisLayers.geo && gisLayers.buf) ? '<circle cx="252" cy="78" r="22" fill="#be123c" opacity="0.35" stroke="#be123c" stroke-width="2.4"/><text x="252" y="82" text-anchor="middle" font-size="10" fill="#be123c" font-weight="700">RİSK</text>' : ''}
+    </svg>
+  `;
+  document.getElementById('gis-output').innerHTML = `
+    <div class="metric-box"><div class="m-lbl">Aktif Katman Sayısı</div><div class="m-val">${activeCount} / 4</div></div>
+    <div class="metric-box"><div class="m-lbl">Analiz Çıktısı</div><div class="m-val" style="font-size:0.95rem;">${risk}</div><div class="m-sub">Sınıflama · Çakıştırma · Komşuluk · Bağlantı</div></div>
+  `;
+}
+  </script>
+
+  <script>
+/* ==========================================================================
+   KARTOĞRAFYA ÇALIŞMA STÜDYOSU — UYGULAMA & ERİŞİLEBİLİRLİK (app.js)
+   ========================================================================== */
+
+const STORAGE_KEYS = {
+  theme: 'kartografya_theme_v1',
+  contrast: 'kartografya_contrast_v1',
+  fontScale: 'kartografya_font_v1',
+  done: 'kartografya_completed_v1',
+  fcKnown: 'kartografya_fc_known_v1'
+};
+
+let completedSections = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.done) || '[]'));
+let knownCards = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.fcKnown) || '[]'));
+let currentFcIndex = 0;
+let quizAnswers = {};
+let activeQuizCat = 'all';
+
+/* --- TEMA, YÜKSEK KONTRAST & YAZI BOYUTU --- */
+function initPreferences() {
+  const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+  const hc = localStorage.getItem(STORAGE_KEYS.contrast) === 'high';
+  applyContrast(hc);
+
+  const fs = parseFloat(localStorage.getItem(STORAGE_KEYS.fontScale) || '1');
+  applyFontScale(fs);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_KEYS.theme, theme);
+  const label = document.getElementById('theme-toggle-label');
+  if (label) label.textContent = theme === 'dark' ? 'Açık Tema' : 'Koyu Tema';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+function applyContrast(isHigh) {
+  if (isHigh) document.documentElement.setAttribute('data-contrast', 'high');
+  else document.documentElement.removeAttribute('data-contrast');
+  localStorage.setItem(STORAGE_KEYS.contrast, isHigh ? 'high' : 'normal');
+  const btn = document.getElementById('contrast-toggle-btn');
+  if (btn) btn.setAttribute('aria-pressed', isHigh ? 'true' : 'false');
+}
+function toggleHighContrast() {
+  applyContrast(document.documentElement.getAttribute('data-contrast') !== 'high');
+}
+
+function applyFontScale(val) {
+  const clamped = Math.min(1.35, Math.max(0.85, Math.round(val * 100) / 100));
+  document.documentElement.style.setProperty('--font-scale', clamped);
+  localStorage.setItem(STORAGE_KEYS.fontScale, String(clamped));
+}
+function adjustFontSize(delta) {
+  const cur = parseFloat(localStorage.getItem(STORAGE_KEYS.fontScale) || '1');
+  applyFontScale(cur + delta);
+}
+
+/* --- SIDEBAR & İLERLEME --- */
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  if (!sb || !bd) return;
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  bd.classList.toggle('open', open);
+}
+
+function toggleSectionDone(secId) {
+  if (completedSections.has(secId)) completedSections.delete(secId);
+  else completedSections.add(secId);
+  localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...completedSections]));
+  syncCompletionUI();
+}
+
+function syncCompletionUI() {
+  const total = 8;
+  document.querySelectorAll('.complete-btn').forEach(btn => {
+    const id = btn.getAttribute('data-sec');
+    const done = completedSections.has(id);
+    btn.classList.toggle('is-done', done);
+    btn.innerHTML = done ? '<span aria-hidden="true">✓</span> Tamamlandı' : '<span aria-hidden="true">○</span> Tamamlandı İşaretle';
+  });
+  document.querySelectorAll('.nav-item[data-sec]').forEach(a => {
+    a.classList.toggle('done', completedSections.has(a.getAttribute('data-sec')));
+  });
+  const pct = Math.round((completedSections.size / total) * 100);
+  const fill = document.getElementById('study-progress-fill');
+  const txt = document.getElementById('study-progress-text');
+  if (fill) fill.style.width = pct + '%';
+  if (txt) txt.textContent = `${completedSections.size} / ${total} (%${pct})`;
+}
+
+function initScrollTracking() {
+  const bar = document.getElementById('scroll-progress-bar');
+  window.addEventListener('scroll', () => {
+    if (!bar) return;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
+  }, { passive: true });
+
+  const sections = document.querySelectorAll('.study-section');
+  const navLinks = document.querySelectorAll('.nav-item[data-sec]');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('data-sec') === id));
+      }
+    });
+  }, { rootMargin: '-18% 0px -68% 0px' });
+  sections.forEach(s => io.observe(s));
+}
+
+/* --- HIZLI ARAMA (Ctrl+K) --- */
+let SEARCH_ITEMS = [];
+function buildSearchIndex() {
+  const items = [];
+  document.querySelectorAll('.study-section').forEach(sec => {
+    const title = sec.querySelector('.section-title')?.textContent?.trim();
+    if (title) items.push({ title, sub: 'Bölüm · ' + sec.id.replace('bolum-', 'Bölüm '), target: '#' + sec.id });
+  });
+  CORE_TERMS.forEach(t => items.push({ title: t.term, sub: 'Temel Kavram · ' + t.def.slice(0, 72) + '…', target: '#bolum-1' }));
+  HISTORY_DATA.forEach(h => items.push({ title: h.title, sub: 'Tarihçe · ' + h.year, target: '#bolum-1' }));
+  DIST_MAPS.forEach(d => items.push({ title: d.name, sub: 'Dağılış Haritası · ' + d.desc.slice(0, 68) + '…', target: '#bolum-5' }));
+  LANDFORMS.forEach(l => items.push({ title: l.name + ' (İzohips)', sub: l.desc.slice(0, 72) + '…', target: '#bolum-6' }));
+  FLASHCARDS.forEach(f => items.push({ title: f.front, sub: 'Kavram Kartı · ' + f.cat, target: '#bolum-8' }));
+  return items;
+}
+function openSearch() {
+  const m = document.getElementById('search-modal');
+  const inp = document.getElementById('search-input');
+  if (!m || !inp) return;
+  m.classList.add('open');
+  inp.value = '';
+  renderSearchResults('');
+  setTimeout(() => inp.focus(), 40);
+}
+function closeSearch() {
+  const m = document.getElementById('search-modal');
+  if (m) m.classList.remove('open');
+}
+function renderSearchResults(q) {
+  const box = document.getElementById('search-results');
+  const term = q.trim().toLocaleLowerCase('tr');
+  const hits = term ? SEARCH_ITEMS.filter(it => (it.title + ' ' + it.sub).toLocaleLowerCase('tr').includes(term)).slice(0, 14) : SEARCH_ITEMS.slice(0, 8);
+  if (!hits.length) {
+    box.innerHTML = `<div style="padding:1.25rem;text-align:center;color:var(--ink-muted);font-size:0.9rem;">"${q}" için eşleşme bulunamadı.</div>`;
+    return;
+  }
+  box.innerHTML = hits.map(h => `<a class="search-hit" href="${h.target}" onclick="closeSearch()"><span class="search-hit-title">${h.title}</span><span class="search-hit-sub">${h.sub}</span></a>`).join('');
+}
+
+/* --- KAVRAM KARTLARI --- */
+function renderCard() {
+  const fc = FLASHCARDS[currentFcIndex];
+  const card = document.getElementById('fc-card');
+  if (card) card.classList.remove('flipped');
+  document.getElementById('fc-cat').textContent = fc.cat;
+  document.getElementById('fc-front-text').textContent = fc.front;
+  document.getElementById('fc-back-text').textContent = fc.back;
+  document.getElementById('fc-counter').textContent = `${currentFcIndex + 1} / ${FLASHCARDS.length}`;
+  document.getElementById('fc-known-count').textContent = `Öğrenilen: ${knownCards.size} / ${FLASHCARDS.length}`;
+  const markBtn = document.getElementById('fc-mark-btn');
+  const isKnown = knownCards.has(currentFcIndex);
+  markBtn.setAttribute('aria-pressed', isKnown ? 'true' : 'false');
+  markBtn.textContent = isKnown ? '✓ Öğrenildi' : 'Öğrendim İşaretle';
+}
+function flipCard() { document.getElementById('fc-card')?.classList.toggle('flipped'); }
+function nextCard() { currentFcIndex = (currentFcIndex + 1) % FLASHCARDS.length; renderCard(); }
+function prevCard() { currentFcIndex = (currentFcIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderCard(); }
+function toggleKnownCard() {
+  if (knownCards.has(currentFcIndex)) knownCards.delete(currentFcIndex);
+  else knownCards.add(currentFcIndex);
+  localStorage.setItem(STORAGE_KEYS.fcKnown, JSON.stringify([...knownCards]));
+  renderCard();
+}
+function resetKnownCards() {
+  knownCards.clear();
+  localStorage.setItem(STORAGE_KEYS.fcKnown, '[]');
+  renderCard();
+}
+function handleFcKey(e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+}
+
+/* --- SINAV MOTORU --- */
+function filterQuiz(cat) {
+  activeQuizCat = cat;
+  ['all', 'temel', 'olcek', 'uzal', 'topo'].forEach(k => {
+    const b = document.getElementById('qcat-' + k);
+    if (b) b.setAttribute('aria-pressed', k === cat ? 'true' : 'false');
+  });
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const wrap = document.getElementById('quiz-container');
+  const list = QUIZ_DATA.map((item, idx) => ({ ...item, idx })).filter(x => activeQuizCat === 'all' || x.cat === activeQuizCat);
+  wrap.innerHTML = list.map((q, n) => {
+    const picked = quizAnswers[q.idx];
+    const answered = picked !== undefined;
+    const optsHtml = q.opts.map((opt, oi) => {
+      let cls = 'quiz-opt';
+      if (answered) {
+        if (oi === q.ans) cls += ' correct';
+        else if (oi === picked) cls += ' wrong';
+      }
+      return `<button type="button" class="${cls}" ${answered ? 'disabled' : ''} onclick="answerQuiz(${q.idx}, ${oi})">${String.fromCharCode(65 + oi)}) ${opt}</button>`;
+    }).join('');
+    return `
+      <div class="quiz-card" style="margin-bottom:1.1rem;padding:1rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);">
+        <div style="font-weight:700;margin-bottom:0.65rem;">${n + 1}. ${q.q}</div>
+        <div class="quiz-opts" style="display:grid;gap:0.45rem;">${optsHtml}</div>
+        ${answered ? `<div class="callout ${picked===q.ans?'callout-emerald':'callout-amber'}" style="margin-top:0.75rem;"><strong>${picked===q.ans?'Doğru!':'Açıklama:'}</strong> ${q.exp}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+  updateQuizScore();
+}
+
+function answerQuiz(idx, oi) {
+  quizAnswers[idx] = oi;
+  renderQuiz();
+}
+function resetQuiz() {
+  quizAnswers = {};
+  renderQuiz();
+}
+function updateQuizScore() {
+  const keys = Object.keys(quizAnswers);
+  const correct = keys.filter(k => quizAnswers[k] === QUIZ_DATA[k].ans).length;
+  document.getElementById('quiz-score').textContent = `${correct} / ${keys.length} Doğru (Toplam ${QUIZ_DATA.length} Soru)`;
+}
+
+/* --- STATİK KARTLAR & BAŞLATMA --- */
+function renderCoreTerms() {
+  const grid = document.getElementById('core-terms-grid');
+  if (!grid) return;
+  grid.innerHTML = CORE_TERMS.map(t => `
+    <div class="card" style="padding:1.1rem;">
+      <span class="pill" style="margin-bottom:0.45rem;">${t.tag}</span>
+      <div style="font-weight:700;font-size:1rem;margin-bottom:0.25rem;">${t.term}</div>
+      <div style="font-size:0.86rem;color:var(--ink-secondary);">${t.def}</div>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') closeSearch();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  initPreferences();
+  syncCompletionUI();
+  initScrollTracking();
+  renderCoreTerms();
+  filterHistory('all');
+  updateEratosthenes();
+  setProjectionDemo('conformal');
+  updateScaleLab();
+  updateCoordLab();
+  updateNdviLab();
+  setImgProcStep(0);
+  filterDistMaps('all');
+  setReliefMethod('izohips');
+  updateNorthLab('İstanbul (WMM2025)');
+  initLandforms();
+  updateSlopeInterpLab();
+  updateProfileLab();
+  renderGisLab();
+  renderCard();
+  renderQuiz();
+  SEARCH_ITEMS = buildSearchIndex();
+});
+  </script>
+</body>
+</html>
